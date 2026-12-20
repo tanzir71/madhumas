@@ -1,0 +1,23 @@
+[
+{"key":"rajshahi","en":"Rajshahi","bn":"রাজশাহী","spot":"Shaheb Bazar and the Padma bank","lon":88.6000,"lat":24.3660,"kind":"town"},
+{"key":"baneshwar","en":"Baneshwar","bn":"বানেশ্বর","spot":"The biggest mango haat in Rajshahi","lon":88.7546,"lat":24.3672,"kind":"haat"},
+{"key":"puthia","en":"Puthia","bn":"পুঠিয়া","spot":"Temples by the Rajbari pond","lon":88.8380,"lat":24.3640,"kind":"orchard"},
+{"key":"charghat","en":"Charghat","bn":"চারঘাট","spot":"Orchards down to the Padma","lon":88.7506,"lat":24.2819,"kind":"orchard"},
+{"key":"bagha","en":"Bagha","bn":"বাঘা","spot":"A mosque with mangoes in its terracotta","lon":88.8361,"lat":24.1919,"kind":"heritage"},
+{"key":"natore","en":"Natore","bn":"নাটোর","spot":"The bus stand to the east","lon":88.9867,"lat":24.4132,"kind":"town"},
+{"key":"mohanpur","en":"Mohanpur","bn":"মোহনপুর","spot":"Betel vines and young orchards","lon":88.6476,"lat":24.5475,"kind":"orchard"},
+{"key":"godagari","en":"Godagari","bn":"গোদাগাড়ী","spot":"Where the Barind meets the Padma","lon":88.3285,"lat":24.4582,"kind":"orchard"},
+{"key":"tanore","en":"Tanore","bn":"তানোর","spot":"Red Barind fields","lon":88.5761,"lat":24.5891,"kind":"barind"},
+{"key":"amnura","en":"Amnura","bn":"আমনুরা","spot":"The rail junction","lon":88.3988,"lat":24.6273,"kind":"station"},
+{"key":"chapai","en":"Chapainawabganj","bn":"চাঁপাইনবাবগঞ্জ","spot":"Puraton Bazar on the Mahananda","lon":88.2708,"lat":24.5954,"kind":"town"},
+{"key":"shibganj","en":"Shibganj","bn":"শিবগঞ্জ","spot":"Old orchards, close as a forest","lon":88.1583,"lat":24.6814,"kind":"orchard"},
+{"key":"kansat","en":"Kansat","bn":"কানসাট","spot":"The largest mango market in the country","lon":88.1702,"lat":24.7266,"kind":"haat"},
+{"key":"sona_masjid","en":"Sona Masjid","bn":"সোনামসজিদ","spot":"The small golden mosque","lon":88.1433,"lat":24.8136,"kind":"heritage"},
+{"key":"bholahat","en":"Bholahat","bn":"ভোলাহাট","spot":"Orchards along the Mahananda","lon":88.2186,"lat":24.9435,"kind":"orchard"},
+{"key":"rohanpur","en":"Rohanpur","bn":"রহনপুর","spot":"Where the mango train starts","lon":88.3195,"lat":24.8207,"kind":"station"},
+{"key":"nachole","en":"Nachole","bn":"নাচোল","spot":"New orchards on high red ground","lon":88.4235,"lat":24.7289,"kind":"barind"},
+{"key":"niamatpur","en":"Niamatpur","bn":"নিয়ামতপুর","spot":"Amrapali rows on the Barind","lon":88.5785,"lat":24.8260,"kind":"barind"},
+{"key":"porsha","en":"Porsha","bn":"পোরশা","spot":"The highest ground of the Barind","lon":88.4551,"lat":25.0246,"kind":"barind"},
+{"key":"sapahar","en":"Sapahar","bn":"সাপাহার","spot":"The Amrapali haat","lon":88.5901,"lat":25.1258,"kind":"haat"},
+{"key":"naogaon","en":"Naogaon","bn":"নওগাঁ","spot":"The town on the Little Jamuna","lon":88.9445,"lat":24.8073,"kind":"town"}
+]
