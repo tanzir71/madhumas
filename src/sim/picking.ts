@@ -19,7 +19,7 @@ export function begin(home:Place,seed='aam-1530',who='man',gentle=true,pickers=t
  const trees=locate(base.trees,home),t=trees.find(t=>t.variety==='khirsapat')||trees[0]
  const pose={x:t.x+1.5,z:t.z+1.5,ry:Math.PI*1.25,on:'foot'}
  const spots=baganSpots(home,0)
- return {...base,day:9,hour:7,trees,pose,safePose:{...pose},speed:0,stride:0,needs:{strength:1,diesel:8,wear:1},
+ return {...base,workS:0,workTree:"",planted:0,watering:false,day:9,hour:7,trees,pose,safePose:{...pose},speed:0,stride:0,needs:{strength:1,diesel:8,wear:1},
  cargo:[] as Lot[], cruise:false,repairS:0,check:true,vanAngle:-Math.PI/2, knockS:0,elapsed:0, jamS:0,marketKey:'',calls:[] as Call[],cool:[] as number[],pushed:[] as boolean[],marketIndex:0,queueS:0,
  net:[] as Lot[],tarp:[] as Lot[],lots:[] as Lot[],
  tarpAt:point(spots.tarp),van:point(spots.van),emptyS:0,sapS:0,pullS:0,beatS:0,swings:0,netCount:0,aim:0,

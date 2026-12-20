@@ -1,4 +1,5 @@
 // From ../sylhet/src/main.ts
+import {advance,care,tending,buy} from './sim/season'
 import './ui/style.css'
 import {Timer} from 'three'
 import {panelCss} from './ui/pixel.js'
@@ -27,9 +28,9 @@ let active=false
 const auto=autosave(saves,()=>active?r:null)
 function cover(){screen='title';active=false;ui.cover(saves.loadRun(),saves.persistent)}
 function play(){screen='play';element('menu').innerHTML='';clearInput();hud(r,region,map)}
-async function start(run:Run){
+async function start(run:Run,fresh=false){
  screen='loading';ui.card(ui.big('Opening the orchard…'))
- r=run;prev={...r.pose};await startView(map,r);active=true;auto.now();play()
+ r=Object.assign(begin(map.place(run.home)),run);prev={...r.pose};await startView(map,r);active=true;auto.now();if(fresh){screen='morning';ui.morning(r)}else play()
 }
 function receipt(){
  const slip=sell(r,region.near.key)
@@ -38,8 +39,19 @@ function receipt(){
 }
 function action(k:string){
  if(screen==='loading')return
- if(k==='play'){play();return}
+ if(k==='calendar'){screen='calendar';ui.calendar(r,active);return}
+ if(k==='go'||k==='play'){play();return}
+ if(k==='shop'||k.startsWith('buy-')){screen='shop';if(k!=='shop')buy(r,k.slice(4));ui.gear(r);auto.now();return}
+ if(k==='spring'){screen='morning';ui.morning(r);return}
+ if(k==='sleep'){
+ const card=advance(r,map)
+ auto.now()
+ if('paid' in card){screen='ledger';ui.ledger(r,card)}
+ else{screen='morning';ui.morning(r,card.notes.map(n=>n.k+' · '+n.kg+' kg lost').join(' · '))}
+ return
+ }
  if(k==='escape'||k==='back'){
+ if(screen==='ledger'){action(r.over?'end':'shop');return}
  if(screen==='play'){screen='pause';pause(r);auto.now()}
  else if(screen==='pause'||active&&screen!=='runs')play()
  else if(active){screen='pause';pause(r)}
@@ -66,9 +78,11 @@ function action(k:string){
  if(k==='gentle')choice.gentle=!choice.gentle
  if(k==='random')choice.seed=newSeed()
  if(k==='visits')choice.pickers=!choice.pickers
- if(k==='start'){
+ if(k==='start'||k==='harvest'){
  if(saves.loadRun())saves.addRun(summary(saves.loadRun()!,Date.now()))
- void start(begin(map.place(choice.home),choice.seed,choice.who,choice.gentle,choice.pickers));return
+ const fresh=begin(map.place(choice.home),choice.seed,choice.who,choice.gentle,choice.pickers)
+ if(k==='start'){fresh.day=0;fresh.hour=CLOCK.dayStart}
+ void start(fresh,k==='start');return
  }
  setup(map);return
  }
@@ -105,13 +119,16 @@ function loop(ms:number){
  if(screen==='play'){
  const [h,v]=axis(),dt=MOVE.stepS
  const driving=r.pose.on!=='foot',enter=tapped('e'),run=(held('shift')||stickRun())&&r.needs.strength>0
- r.elapsed+=dt;r.knockS-=dt;r.hour=Math.min(20.99,r.hour+dt/CLOCK.hourS)
+ r.elapsed+=dt;r.knockS-=dt;r.hour+=dt/CLOCK.hourS
+ if(r.hour>=CLOCK.dayEnd)action('sleep')
+ if(tapped('c'))action('calendar')
  if(tapped('r'))action('r')
  if(driving){if(tapped('shift'))r.cruise=!r.cruise;drive(r,region,-v,h,dt)}
  else walk(r,region,h,v,run&&weight(r.lots)<FRUIT.jhuriKg,dt,weight(r.lots)>=FRUIT.jhuriKg?MOVE.fullFactor:under(r)?MOVE.treeFactor:1,r.trees)
  if(tapped('f')||Math.abs(r.speed)>.2&&!driving)r.needs.strength=Math.max(0,r.needs.strength-dt*(run?2:1)/CARE.strengthS)
  flow(r,region,dt)
  const empty=!driving&&!!(r.net.length||r.tarp.length)
+ if(tending(r))care(r,held('f'),tapped('t'),tapped('water')||tapped('w'),dt)
  stepPick(r,driving?undefined:under(r),tapped('f'),enter&&empty,dt)
  if(r.queueS>0){r.speed=0;if((r.queueS-=dt)<=0)receipt()}
  else if(enter&&!empty){

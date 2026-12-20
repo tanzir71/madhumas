@@ -16,3 +16,12 @@ The first start is still 30 May. The gate queue and service counter use the boar
 
 Next is the full calendar and orchard care.
 
+
+## 3. Grow through sixteen days and settle the season
+
+Added the season start, morning card, calendar, spray and traps, bagging, water, changing tree overlays, softening, marks, settlement and gear. Used the mission calendar and Sylhet run and HUD patterns. Build and browser play passed.
+
+30 May remains a quick start. Water can also be started on the touch pad. New young rows use a spare young block in Porsha. Sleep advances from the pause card or calendar.
+
+Next is the job board and chart.
+

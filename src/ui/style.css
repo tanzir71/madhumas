@@ -206,3 +206,6 @@ article>*{flex-shrink:0}
 @media(max-height:520px){.cover h1{display:none}.cover .bn{height:32px}.cover{gap:4px}.credit{bottom:2px}.calls button{min-height:36px}}
 @media(max-width:480px){.calls button{grid-template-columns:1fr 1fr}.pauseCard{min-width:0;max-width:80vw}}
 
+.dates{display:grid;gap:4px}.dates>div{border-bottom:2px solid var(--raise);min-height:26px;flex-wrap:wrap}
+#hud [data-name="Place sign"],#hud [data-name="Chart window"]{pointer-events:auto;cursor:pointer}
+
