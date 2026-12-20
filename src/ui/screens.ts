@@ -1,4 +1,5 @@
 // From reference/ui/screens.js and ../sylhet/src/ui/screens.ts
+import {options,label} from './options'
 import {type Routes,route} from '../sim/work'
 import {line} from './jobs'
 import {point,type MapData} from '../world/map'
@@ -20,10 +21,10 @@ export function hud(r:Run,w:Region,map:MapData,routes:Routes){
  const driving=r.pose.on!=="foot",p=r.pose,t=driving?undefined:under(r),net=r.netCount,kg=weight(r.lots),full=kg+weight(r.net)+weight(r.tarp)>=FRUIT.jhuriKg-.05
  const next=r.trees.filter(x=>ready(x,r.day,r.permit)).sort((a,b)=>dist(a,p)-dist(b,p))[0]
  const aim=t&&ready(t,r.day,r.permit)&&r.speed<.2&&!full&&!r.emptyS&&net<KOTA.netCap
- const b=branch(r)
+ const b=branch(r,options.easy)
  const hint=r.emptyS>0?'Emptying…':net===KOTA.netCap||full&&net?'Empty the net':r.sapS>0?'Sap drains in '+Math.ceil(r.sapS)+' s':full?'Jhuri full':aim?'Pull when the branch rests':'Walk to a ripe tree'
  const act=aim?'Pull':net?'Empty':'Run'
- const sway=aim?'<div class="p-ink row g8" id="sway">'+icon('kota',24,C.mint)+'<span class="row" style="gap:2px">'+Array.from({length:13},(_,i)=>'<i class="'+(i===b.tick?'tick':i>=5&&i<=7?'good':'')+'"></i>').join('')+'</span>'+P.body(b.rest?'Rest · F':'Wait',b.rest?'must':'mut')+'</div>':''
+ const sway=aim?'<div class="p-ink row g8" id="sway">'+icon('kota',24,C.mint)+'<span class="row" style="gap:2px">'+Array.from({length:13},(_,i)=>'<i class="'+(i===b.tick?'tick':i>=5&&i<=7?'good':'')+'"></i>').join('')+'</span>'+P.body(b.rest?'Rest · '+label('f'):'Wait',b.rest?'must':'mut')+'</div>':''
  const place=w.near,at=atBoard(r,place),sale=!!market(r,place)&&r.cargo.length>0
  const grow=tending(r),bloom=r.day<2,trees=r.trees.filter(a=>bloom?!a.sprayed&&!a.trapped:a.bagged<1||!a.water).sort((a,b)=>dist(a,p)-dist(b,p))
  const dest=r.destination>=0?r.destination:driving&&r.cargo.length?homeMarket(r,map).id:-1
@@ -39,7 +40,7 @@ export function hud(r:Run,w:Region,map:MapData,routes:Routes){
  element('hud').innerHTML=P.place(place.en,DAYS[r.day].date+' · '+clock(r.hour),place.bn).replace('data-name="Place sign"','data-act="calendar" data-name="Place sign"')+P.score(r.score,r.streak.toFixed(1))+
  P.task(icon('mango'),task,info,grow&&t?[Math.floor(r.workS*100)+'%',r.workS]:driving?[weight(r.cargo).toFixed(0)+' kg',weight(r.cargo)/vehicle(r).kg]:[net+' of 4',net/4])+
  P.state({meters:[r.needs.strength,...(r.gear.vehicle==='cycle'?[]:[r.needs.diesel/CARE.dieselL]),r.needs.wear],v:driving?Math.round(Math.abs(r.speed)*3.6):kg.toFixed(1),unit:driving?'km/h':'kg in the jhuri',note:driving?'Tk '+r.money:note,gauge:['basket',driving?weight(r.cargo)/vehicle(r).kg:kg/100,C.mint]})+
- P.keys([...active,['J','Jobs']])+mini(p,w,goal,line(p,route(routes,w.near.id,dest))).replace('data-name="Chart window"','data-act="chart" data-name="Chart window"')+sway+notice(r.toastS>0?r.toast:at?'R · Tea and repairs':!aim?way(p,goal):'')+'<span class="pause">'+(at?button('r','Stall'):'')+button('escape','II')+'</span>'
+ P.keys([...active,['J','Jobs']].map(([k,a])=>[k.length===1?label(k.toLowerCase()):k,a]))+mini(p,w,goal,line(p,route(routes,w.near.id,dest))).replace('data-name="Chart window"','data-act="chart" data-name="Chart window"')+sway+notice(r.toastS>0?r.toast:at?'R · Tea and repairs':!aim?way(p,goal):'')+'<span class="pause">'+(at?button('r','Stall'):'')+button('escape','II')+'</span>'
 }
 export const clock=(h:number)=>String(Math.floor(h)%24).padStart(2,'0')+':'+String(Math.floor(h*60)%60).padStart(2,'0')
 export const tk=(n:number)=>'Tk '+n.toLocaleString('en-IN')
@@ -51,7 +52,7 @@ export function card(s:string,theme='paper',cls=''){
 export function cover(saved:Run|null,persistent:boolean){
  clearInput()
  const main=saved?P.btn('Resume','mustard','play','resume')+P.body(saved.home+' · '+DAYS[saved.day].date+' · Season '+saved.season,'mut'):''
- element('menu').innerHTML='<img class="shade px" src="./img/dither.png" alt=""><div class="cover col"><div class="must">'+bangla(GAME.native,20,3)+'</div><h1>'+P.logo(innerWidth<560?4:7)+'</h1>'+P.title('Mango season in Rajshahi')+'<div class="col g4">'+main+button('new','New run',saved?'ink':'mustard')+button('calendar','Mango calendar')+button('runs','Past runs and saves')+'</div>'+(persistent?'':P.body('Storage blocked · cannot save here','red'))+'</div><div class="credit mut">'+GAME.credit+'</div>'
+ element('menu').innerHTML='<img class="shade px" src="./img/dither.png" alt=""><div class="cover col"><div class="must">'+bangla(GAME.native,20,3)+'</div><h1>'+P.logo(innerWidth<560?4:7)+'</h1>'+P.title('Mango season in Rajshahi')+'<div class="col g4">'+main+button('new','New run',saved?'ink':'mustard')+button('calendar','Mango calendar')+button('runs','Past runs and saves')+button('settings','Settings')+'</div>'+(persistent?'':P.body('Storage blocked · cannot save here','red'))+'</div><div class="credit mut">'+GAME.credit+'</div>'
 }
 export const choice={who:'man',home:'puthia',seed:newSeed(),gentle:true,pickers:true}
 export function setup(map:MapData){
@@ -65,14 +66,14 @@ export function setup(map:MapData){
 export function pause(r:Run){
  card(big('Paused')+P.title(tk(r.money)+' · '+r.home)+P.body('WASD to move · Shift to run or cruise')+P.body('F to pull · E to empty, load, ride or sell')+button('play','Keep playing','mustard')+(phase(r)==='harvest'&&!r.job&&!r.watching?button('watch','Night watch'):'')+
  wrap(button('chart','Chart')+button('jobs','Jobs'))+wrap(button('calendar','Calendar')+button('sleep','End day'))+button('check','Gate check '+(r.check?'on':'off'))+button('visits',r.pickers?'Night watch on':'Quiet nights')+
- button('runs','Saves')+button('quit','Save and quit')+button('end','End run'),'ink','pauseCard')
+ wrap(button('runs','Saves')+button('settings','Settings'))+button('quit','Save and quit')+button('end','End run'),'ink','pauseCard')
 }
 export function history(rows:Row[],report=''){
  card(big('Past runs')+(rows.length?rows.map((a,i)=>P.panel('line',[2,6],P.title(a.score+' · '+a.home)+P.body(a.jobs+' jobs · '+Math.round(a.kgSold)+' kg')+button('replay-'+i,'Replay'),'wrap')).join(''):P.body('Finish a run to keep its score here.'))+
  P.body('Exports include the current run. Import adds past results only.')+P.body('Safari may clear saves after seven days away.')+P.body(report,'teal')+wrap(button('backup','Export')+button('restore','Import')+button('back','Back','mustard')))
 }
 export function result(a:Row){
- card(big('Run ended')+P.logo(4)+'<div class="t-hero">'+a.score+'</div>'+P.title(a.home+' · Season '+a.seasons)+P.body(a.jobs+' jobs · '+Math.round(a.kgSold)+' kg sold · '+a.dhaltaKg+' kg dhalta')+P.body('Seed '+a.seed)+wrap(button('quit','Title','mustard')+button('backup','Export')),'ink')
+ card(big('Run ended')+P.logo(4)+'<div class="t-hero">'+a.score+'</div>'+P.title(a.home+' · Season '+a.seasons)+P.body(a.jobs+' jobs · '+Math.round(a.kgSold)+' kg sold · '+a.dhaltaKg+' kg dhalta')+P.body('Seed '+a.seed)+wrap(button('share','Save PNG','mustard')+button('quit','Title')+button('backup','Export')),'ink')
 }
 export function stall(r:Run){
  card(big('Tea stall · '+tk(r.money))+P.body('Strength '+Math.round(100*r.needs.strength)+'% · Van '+Math.round(100*r.needs.wear)+'%')+wrap(button('tea','Tea '+tk(CARE.tea))+button('meal','Meal '+tk(CARE.meal))+button('fix','Repair '+tk(DRIVE.repairTk)))+

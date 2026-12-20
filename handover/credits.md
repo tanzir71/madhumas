@@ -13,7 +13,7 @@ Show the second block on the credits screen. Keep the short line on the title sc
 - Type: Jersey 10 and Jersey 15 by Sarah Cadigan-Fried, Anek Bangla by Ek Type, under the SIL Open Font License
 - Icons: pixelarticons by Gerrit Halfmann, MIT. Others drawn for this game
 - Three.js, MIT
-- Music and sounds: add each one with its licence in milestone 7
+- Music and sounds are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The orchard, haat, night and storm scores adapt the four 80-bar Web Audio pieces from Two Leaves. The kota pull, market calls, van bell, rain on leaves, engine, dog, whistle and train horn are synthesized in the browser. No recordings are used.
 
 **Say this too:**
 

@@ -216,3 +216,31 @@ article>*{flex-shrink:0}
 .places{max-height:min(440px,54vh);overflow:auto;touch-action:pan-y}
 .places button{flex-shrink:0}
 
+a{color:var(--teal)}
+.clear,.clear :is(.btn,.cap,.t-title,.t-body,.mark,.t-head,.t-hero,.t-big){font:600 16px/1.25 system-ui,sans-serif;letter-spacing:normal}
+.clear :is(.t-head,.t-big,.t-hero){font-size:27px}
+.safe [class*=p-red]::before,.safe .red::before{content:'! ';font-weight:bold}
+.safe #sway .good{outline:2px solid var(--paper)}
+.reduced *{animation:none!important}
+#game{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.mark{bottom:calc(12px + env(safe-area-inset-bottom));right:calc(24px + env(safe-area-inset-right))}
+.cover{gap:12px;max-height:100%;overflow:auto;touch-action:pan-y;padding:4px}
+.cover>*{flex-shrink:0}
+@media(max-height:620px){
+.cover{gap:4px}.cover .btn{height:38px}
+.credit{font:18.667px/18px 'Jersey 10';width:65%;bottom:4px}
+.cover h1,.cover .bn{display:none}
+#menu:has(.cover){padding-top:4px;padding-bottom:44px}
+}
+@media(orientation:portrait) and (max-width:600px){
+#menu:has(.cover)::after{content:"Turn sideways for more room";position:absolute;top:12px;left:6vw}
+.credit{bottom:38px;width:90%}
+#hud [data-name="Job strip"]{max-width:98vw;white-space:normal}
+#hud [data-name="State"]{bottom:120px!important;max-width:95%}
+#pads{gap:2px;right:12px}#pads button{min-width:54px;height:60px}
+#stick{left:8px;bottom:18px}
+}
+@media(min-width:2200px){#game,.mark{zoom:1.5}}
+@media(min-width:3200px){#game,.mark{zoom:2}}
+@media(max-width:900px),(pointer:coarse){.pause{display:flex;gap:4px}#pads{max-width:40%;flex-wrap:wrap;justify-content:flex-end}.tip{top:59%}}
+

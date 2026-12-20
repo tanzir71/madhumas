@@ -88,7 +88,7 @@ export function draw(map:MapData,r:Run,prev:Pose,alpha:number,dt:number,cover:bo
  model.getObjectByName('arm_r')!.rotation.x=aim?-2.79+hit:a
  fruit.visible=aim
  if(aim){
- const dy=options.motion?0:(branch(r).tick-6)*.14
+ const dy=options.motion?0:(branch(r,options.easy).tick-6)*.14
  fruit.position.set(x+Math.sin(model.rotation.y)*1.8+dy,y+5.5-hit*3,z+Math.cos(model.rotation.y)*1.8-dy)
  fruit.scale.setScalar(2)
  }

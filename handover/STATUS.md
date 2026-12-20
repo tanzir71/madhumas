@@ -52,3 +52,12 @@ The reference generator picks two sources per truck. The board adds a third if t
 
 Next is sound, settings, offline play, share PNG and the phone finish.
 
+
+## 7. Add four scores, phone controls, settings and offline play
+
+Adapted Sylhet's four Web Audio scores and key bindings, Ambulance settings, offline builder and PNG share card, plus the reference credit copy. Added synthesized effects, safe areas, easy hands, clear type, reduced motion, colour-safe warnings, remapping and a landscape suggestion. Instancing and three model detail levels use Sylhet's geometry simplifier. Updated site metadata and the README. Build and Chromium play passed.
+
+The haat calls are musical cues with written offers. No recorded voices or external audio. The offline cache fills after entering the page.
+
+Next is verification, balance and final fixes.
+

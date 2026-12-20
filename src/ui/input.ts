@@ -1,5 +1,5 @@
 // From ../sylhet/src/ui/input.ts
-const start=()=>{}
+import {start} from '../audio/music'
 import { mapped } from './options'
 export const down = new Set<string>(),
   pressed = new Set<string>()
@@ -35,7 +35,7 @@ export function controls(action: (key: string) => void) {
       if (key(e) === 'escape') action('escape')
       return
     }
-    if (key(e) === ' ' || key(e) === 'enter') e.preventDefault()
+    if (key(e) === 'tab'||key(e) === ' ' || key(e) === 'enter') e.preventDefault()
     down.add(key(e))
     pressed.add(key(e))
   })
@@ -128,7 +128,7 @@ export function commitPads() {
 }
 let gx = 0,
   gy = 0
-const padKeys = ['e', 'shift', ' ', 't', 'c', 'f', 's', 'w', 'm', 'escape', '', '', 'l']
+const padKeys = ['e', 'shift', ' ', 'p', 'q', 'f', 's', 'w', 'm', 'escape', '', '', 'l','','t','water']
 const lastPressed = new Set<number>()
 export function pollPad(playing: boolean, action: (a: string) => void) {
   const pad = navigator.getGamepads?.()[0]

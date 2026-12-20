@@ -1,4 +1,8 @@
 // From ../sylhet/src/main.ts
+import {options,applyOptions,bind,bindings,type Option,mapped} from './ui/options'
+import {settings,credits} from './ui/settings'
+import {mix,pull,tone,call,horn} from './audio/music'
+import {share} from './ui/share'
 import {accepted,sortLot,bid,porter} from './sim/contracts'
 import {next} from './sim/work'
 import {weather,night,watch,crew,permit,pulp,raining,gather} from './sim/weather'
@@ -30,6 +34,10 @@ const map=await loadMap()
 let r=begin(map.place('puthia')),prev={...r.pose},screen='title'
 await Promise.all([startView(map,r),document.fonts.load('700 18px "Anek Bangla"')])
 const saves=makeSaves(),files={saves,importReport:'',revision:0}
+const preferences=saves.settings()
+Object.assign(options,preferences.options);Object.assign(bindings,preferences.keys);applyOptions()
+let remap=''
+function savePrefs(){applyOptions();saves.saveSettings({options,keys:bindings})}
 let active=false,jobs:Job[]=[]
 const routes:Routes=await (await fetch('./world/routes.json')).json()
 function paint(){if(r.watching)ui.watchHud(r,region);else if(r.job)workHud(r,map,region,routes);else hud(r,region,map,routes);ui.conditions(r)}
@@ -47,6 +55,14 @@ function receipt(){
 }
 function action(k:string){
  if(screen==='loading')return
+ if(k==='settings'||k==='remap'||k.startsWith('bind-')||k.startsWith('opt-')){
+ screen='settings'
+ remap=k==='remap'?'list':k.startsWith('bind-')?k.slice(5).replace('space',' '):''
+ if(k.startsWith('opt-')){const option=k.slice(4) as Option;options[option]=!options[option];savePrefs()}
+ settings(remap);return
+ }
+ if(k==='credits'){screen='credits';credits(!r.pickers);return}
+ if(k==='share'){void share(summary(r));return}
  if(k==='jobs'||k==='reroll'){
  screen='jobs';if(k==='reroll')act.reroll(r)
  jobs=r.job?[]:offers(r,map,region.near.id)
@@ -118,7 +134,7 @@ function action(k:string){
  ui.stall(r);return
  }
  if(screen==='market'){
- if(k.startsWith('call-'))r.marketIndex=Number(k.slice(5))
+ if(k.startsWith('call-')){r.marketIndex=Number(k.slice(5));call(r.marketIndex)}
  if(k==='push'||k==='more')bargain(r,region.near.key,k==='push'?'kg':'price')
  if(k==='sell'){receipt();return}
  ui.row(r);return
@@ -126,13 +142,17 @@ function action(k:string){
 }
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.target instanceof HTMLInputElement)return
- if(screen==='market'){if(e.key.toLowerCase()==='f')action('sell');if(e.key.toLowerCase()==='p')action('push')}
+ const key=e.key.toLowerCase()
+ if(screen==='settings'&&remap&&remap!=='list'&&(/^[a-z0-9 ]$/.test(key)||key==='shift')&&key!=='k'){
+ e.preventDefault();bind(remap,key);savePrefs();action('remap');return
+ }
+ if(screen==='market'){if(mapped(key)==='f')action('sell');if(mapped(key)==='p')action('push')}
 })
 controls(action)
 addEventListener('pointermove',e=>{if(screen==='play'&&e.target===element('world'))r.aim=(e.clientX/innerWidth-.5)*1.3})
 cover()
 const timer=new Timer();timer.connect(document)
-let bank=0,hudS=0
+let bank=0,hudS=0,mixS=0,idleS=0
 function loop(ms:number){
  timer.update(ms)
  const delta=Math.min(.15,timer.getDelta())
@@ -147,7 +167,11 @@ function loop(ms:number){
  r.elapsed+=dt;r.knockS-=dt;if(!r.watching)r.hour+=dt/CLOCK.hourS
  if(!r.watching&&r.hour>=CLOCK.dayEnd){action('sleep');continue}
  weather(r,dt)
- if(tapped('j'))action('jobs')
+ if(tapped('f'))pull()
+ if(tapped(' '))tone(r.watching?1270:880,.4)
+ if(r.visitor==='approach'&&r.visitS>=(r.gear.dog?8:3)-dt)tone(r.gear.dog?130:340)
+ if(stage(r)?.kind==='train'&&held('f')&&r.stageProgress===0)horn()
+ if(tapped('j')||tapped('tab'))action('jobs')
  if(tapped('m'))action('chart')
  if(tapped('c'))action('calendar')
  if(tapped('r'))action('r')
@@ -173,7 +197,7 @@ function loop(ms:number){
  }else{
  const empty=!driving&&!!(r.net.length||r.tarp.length)
  if(tending(r))care(r,held('f'),tapped('t'),tapped('water')||tapped('w'),dt)
- stepPick(r,driving?undefined:under(r),tapped('f'),enter&&empty,dt)
+ stepPick(r,driving?undefined:under(r),tapped('f'),enter&&empty,dt,options.easy)
  if(r.queueS>0){r.speed=0;if((r.queueS-=dt)<=0)receipt()}
  else if(enter&&!empty){
  if(region.near.arots&&r.pulpKg&&atBoard(r,region.near))pulp(r)
@@ -186,7 +210,12 @@ function loop(ms:number){
  }
  pressed.clear()
  }
- draw(map,r,prev,bank/MOVE.stepS,delta,screen==='title')
+ if((mixS-=delta)<=0){mix(screen==='play'||screen==='market'?r:undefined,!!region.near.arots);mixS=.1}
+ if(screen==='play'||(idleS-=delta)<=0){draw(map,r,prev,bank/MOVE.stepS,delta,screen==='title');idleS=.16}
  requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
+
+if(import.meta.env.PROD&&'serviceWorker' in navigator){
+ requestAnimationFrame(()=>{void navigator.serviceWorker.register('./sw.js').catch(()=>{})})
+}
