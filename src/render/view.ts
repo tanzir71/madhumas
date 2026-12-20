@@ -1,4 +1,5 @@
 // From ../sylhet/src/render/view.ts and reference/lookdev/scene.js
+import {traffic} from '../sim/road'
 import * as T from 'three'
 import {terrain,load,person} from './terrain.js'
 import {MOOD,U,C} from './look.js'
@@ -23,6 +24,22 @@ scene.background=C(M.fog);U.uFogC.value.copy(C(M.fog))
 function size(){renderer.setSize(innerWidth,innerHeight)}
 addEventListener('resize',size);size()
 let patch:Awaited<ReturnType<typeof terrain>>,building=false,cx=0,cz=0,revision=-1
+const pool=new Map<string,T.Object3D>()
+const fleet=new Map<string,T.Object3D>()
+async function setupFleet(){
+ for(const k of ['cycle_van','motor_van','pickup','jhuri','bus','rickshaw','truck_mango']){
+ if(!pool.has(k))pool.set(k,await load(k))
+ }
+}
+function vehicleAt(name:string,id:string,x:number,z:number,ry:number,w:Region){
+ const key=name+id
+ let car=fleet.get(key)
+ if(!car){car=pool.get(name)!.clone(true);fleet.set(key,car);scene.add(car)}
+ car.visible=true
+ const road=w.road(x,z)[0]<=0
+ car.position.set(x,(road?Math.max(w.height(x,z),1.5)+.32:w.height(x,z))+(name==='jhuri'?1.1:0),z)
+ car.rotation.y=ry
+}
 let model:T.Object3D,pole:T.Object3D,fruit:T.Object3D
 let focus={x:0,z:0,height:1},view:number=VIEW.walkM,refreshS=0,ax=0,az=0,cy=0
 export let region:Region
@@ -44,15 +61,24 @@ export async function startView(map:MapData,r:Run){
  model.getObjectByName('hand_r')!.add(pole)
  if(!fruit){fruit=(await load('mango_fall')).clone(true);scene.add(fruit)}
  scene.add(model)
- await refresh(map,r);cy=region.height(r.pose.x,r.pose.z)
+ await refresh(map,r);void setupFleet();cy=region.height(r.pose.x,r.pose.z)
 }
 export function draw(map:MapData,r:Run,prev:Pose,alpha:number,dt:number,cover:boolean){
  const p=r.pose,x=prev.x+(p.x-prev.x)*alpha,z=prev.z+(p.z-prev.z)*alpha,w=region
  if(!building&&(Math.hypot(x-cx,z-cz)>VIEW.rebuildM||revision!==r.revision))void refresh(map,r)
- const t=under(r),aim=!!t&&ready(t,r.day,r.permit)&&r.speed<.2
- const aspect=innerWidth/innerHeight,desired=cover?VIEW.walkM:aim?VIEW.kotaM:VIEW.walkM
+ const driving=p.on!=='foot',t=under(r),aim=!driving&&!!t&&ready(t,r.day,r.permit)&&r.speed<.2
+ const aspect=innerWidth/innerHeight,desired=driving?VIEW.roadM:cover?VIEW.walkM:aim?VIEW.kotaM:VIEW.walkM
  const y=Math.max(w.height(x,z),w.edge(x,z)>0?0:-10)+(w.road(x,z)[0]<0?.34:0)
- model.position.set(x,y,z)
+ for(const m of fleet.values())m.visible=false
+ const name=({cycle:'cycle_van',van:'motor_van',pickup:'pickup'} as Record<string,string>)[r.gear.vehicle]
+ if(pool.has(name)){
+ vehicleAt(name,'mine',driving?x:r.van.x,driving?z:r.van.z,r.vanAngle,w)
+ if(pool.has('jhuri')&&r.cargo.length)vehicleAt('jhuri','cargo',r.van.x-Math.sin(r.vanAngle)*.7,r.van.z-Math.cos(r.vanAngle)*.7,r.vanAngle,w)
+ }
+ for(let i=0;i<traffic.length;i++){const c=traffic[i];if(c.model&&pool.has(c.model)&&dist(c,p)<75)vehicleAt(c.model,String(i),c.x,c.z,c.ry,w)}
+ model.position.set(x,y+(driving?.08:0),z)
+ model.getObjectByName('lower_sit')!.visible=driving
+ for(const k of ['leg_l','leg_r','lower_stand']){const n=model.getObjectByName(k);if(n)n.visible=!driving}
  model.rotation.y=aim?Math.atan2(t.x-x,t.z-z)+r.aim:p.ry
  pole.visible=aim
  const a=r.speed>.05?Math.sin(r.stride)*.44:0,hit=Math.max(0,r.pullS/HAND.delayS)
@@ -66,7 +92,7 @@ export function draw(map:MapData,r:Run,prev:Pose,alpha:number,dt:number,cover:bo
  fruit.position.set(x+Math.sin(model.rotation.y)*1.8+dy,y+5.5-hit*3,z+Math.cos(model.rotation.y)*1.8-dy)
  fruit.scale.setScalar(2)
  }
- if((refreshS-=dt)<=0){focus=frame(w,'foot',p,desired,aspect);refreshS=.2}
+ if((refreshS-=dt)<=0){focus=frame(w,driving?'van':'foot',p,desired,aspect);refreshS=.2}
  const blend=options.motion?1:Math.min(1,dt/VIEW.leanS)
  view+=(desired*focus.height-view)*blend
  ax+=((cover?-6:focus.x)-ax)*blend;az+=((cover?6:focus.z)-az)*blend;cy+=(y+(aim?1.6:0)-cy)*blend

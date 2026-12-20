@@ -88,3 +88,5 @@ export const FRAMING={goal:.78}
 export const MOVE={stepS:1/60,walkMs:3.2,runMs:4.8,accelMs2:16,treeFactor:.8,mudFactor:.7,fullFactor:.75, trunkM:.65}
 export const VIEW={walkM:28,kotaM:17,roadM:44,watchM:40,patchM:54,rebuildM:27,shadowPx:2048,phonePx:1024,leanS:.3}
 export const HAND={batchKg:6.25,easyS:.7,points:10,tipM:4,toastS:1.5,delayS:.26}
+export const DRIVE={brakeMps2:8,coastMps2:4,offFactor:.4,reverseMps:4,knocks:8,knockMs:4,turnDegS:[90,80,70],accelS:[3,2.6,3],repairS:15,repairTk:350,serviceM:20,reachM:5,haatM:72,trafficMs:6,passM:1.5,hitM:1.6,passPoints:40,jamS:42,jamM:250,warningS:3}
+

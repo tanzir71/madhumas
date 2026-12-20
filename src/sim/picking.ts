@@ -1,4 +1,6 @@
 // From reference/missions/orchard.js and ../sylhet/src/sim/tea.ts
+import {newRun} from '../jobs/run'
+import type {Call} from '../jobs/market'
 import {baganTrees,baganSpots} from '../world/world.js'
 import {point,dist,type Place,type Point} from '../world/map'
 import {KOTA,FRUIT,HAND,YEARS,HOMES,START} from '../tuning'
@@ -12,12 +14,14 @@ export function locate(trees:Tree[],home:Place):Branch[]{
  return Object.assign(t,blocks[bi][Number(t.id.split(':').at(-1))])
  })
 }
-export function begin(home:Place){
- const seed='aam-1530',trees=locate(plant(HOMES.puthia,seed,YEARS.normal),home),t=trees[14]
+export function begin(home:Place,seed='aam-1530',who='man',gentle=true,pickers=true){
+ const base=newRun({seed,who,gentle,pickers,home:home.key})
+ const trees=locate(base.trees,home),t=trees.find(t=>t.variety==='khirsapat')||trees[0]
  const pose={x:t.x+1.5,z:t.z+1.5,ry:Math.PI*1.25,on:'foot'}
  const spots=baganSpots(home,0)
- return {seed,home:home.key,who:'man',day:9,hour:7,season:1,trees,pose,safePose:{...pose},speed:0,stride:0,
- money:START.money,score:0,streak:1,permit:false,stats:{kgPicked:0,kgSold:0},net:[] as Lot[],tarp:[] as Lot[],lots:[] as Lot[],
+ return {...base,day:9,hour:7,trees,pose,safePose:{...pose},speed:0,stride:0,needs:{strength:1,diesel:8,wear:1},
+ cargo:[] as Lot[], cruise:false,repairS:0,check:true,vanAngle:-Math.PI/2, knockS:0,elapsed:0, jamS:0,marketKey:'',calls:[] as Call[],cool:[] as number[],pushed:[] as boolean[],marketIndex:0,queueS:0,
+ net:[] as Lot[],tarp:[] as Lot[],lots:[] as Lot[],
  tarpAt:point(spots.tarp),van:point(spots.van),emptyS:0,sapS:0,pullS:0,beatS:0,swings:0,netCount:0,aim:0,
  toast:'',toastS:0,revision:0}
 }

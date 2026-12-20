@@ -7,3 +7,12 @@ One pull represents a cluster of 25 fruit so four nets can fill a jhuri. E sends
 
 Next is the road, market and saves.
 
+
+## 2. Drive to the haat, compare ten calls and save the run
+
+Added person, seed and three homes, van loading and driving, mixed traffic, gate queues, services, prices, bargaining, slips, pause, run history and local backups. Reused Ambulance van and traffic code, Sylhet save slots, Kolkata file export and the mission market and run logic. Build and Chromium play passed.
+
+The first start is still 30 May. The gate queue and service counter use the board as their centre. The share card is in the run-ended screen until PNG export in milestone 7. Music and calls come then. Import merges past scores only.
+
+Next is the full calendar and orchard care.
+

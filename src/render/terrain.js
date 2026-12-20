@@ -16,7 +16,7 @@ export async function person(c) { const o = (await load(c.who)).clone(true); o.t
 /** Things that belong to a place and are always there: the arot row, the platform, the courier counter, the tea stall and job board, the landmark, a machan on each old block. Port this as it is. */
 export function furnish(p) {
   const F = [], lm = { puthia: 'temple_puthia', bagha: 'mosque_bagha', sona_masjid: 'mosque_sona' };
-  for (const a of p.arots || []) F.push(['arot', a.x, a.z, a.face, 1, 10]);
+  for (const a of p.arots || []) {const f=a.face*rad; F.push(['arot', a.x, a.z, a.face, 1, 10],['mango_heap',a.x+4*Math.sin(f),a.z+4*Math.cos(f),a.face,1,2],['aratdar',a.x+2,a.z+3*Math.cos(f),a.face,1.2,1])}
   if (p.station) { const d = p.station.dir * rad; F.push(['station_platform', p.station.x - Math.sin(d) * 4.6, p.station.z + Math.cos(d) * 4.6, 90 - p.station.dir, 1, 26]); }
   if (p.courier) F.push(['courier', p.courier[0], p.courier[1], 45, 1, 6]);
   F.push(['tea_stall', p.board[0] - 3, p.board[1] - 3, 45, 1.2, 5], ['job_board', p.board[0] + 2.5, p.board[1] - 4.5, 45, 1.2, 3]);
