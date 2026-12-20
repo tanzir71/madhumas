@@ -35,7 +35,7 @@ export function hud(r:Run,w:Region,map:MapData,routes:Routes){
  const note=kg?'A '+grade('A')+' · B '+grade('B')+' · C '+grade('C'):'Stem down on the tarp'
  const actions=aim?[['F','Pull'],...(net?[['E','Empty']]:[]),['WASD','Walk']]:[['WASD','Walk'],['Shift','Run'],...(net?[['E','Empty']]:r.tarp.length?[['E','Pack early']]:[])]
  const active=grow&&t?[["Hold F",bloom?'Spray':'Bag'],bloom?['T','Trap']:['W','Water'],['C','Calendar']]:driving?[['W S','Gas / brake'],['A D','Turn'],['E',interact]]:interact&&!aim?[['E',interact],['WASD','Walk']]:actions
- if(grow&&t)pads(bloom?['t','Trap']:['water','Water'],['f',bloom?'Spray':'Bag']);else pads(...(interact?[['e',interact]]:[]),...(driving?[['shift','Cruise']]:[]),[driving?'w':aim?'f':'shift',driving?'Gas':aim?'Pull':'Run']);commitPads()
+ if(r.fallenKg&&t)pads(['g','Gather'],['f','Work']);else if(grow&&t)pads(bloom?['t','Trap']:['water','Water'],['f',bloom?'Spray':'Bag']);else pads(...(interact?[['e',interact]]:[]),...(driving?[['shift','Cruise']]:[]),[driving?'w':aim?'f':'shift',driving?'Gas':aim?'Pull':'Run']);commitPads()
  element('hud').innerHTML=P.place(place.en,DAYS[r.day].date+' · '+clock(r.hour),place.bn).replace('data-name="Place sign"','data-act="calendar" data-name="Place sign"')+P.score(r.score,r.streak.toFixed(1))+
  P.task(icon('mango'),task,info,grow&&t?[Math.floor(r.workS*100)+'%',r.workS]:driving?[weight(r.cargo).toFixed(0)+' kg',weight(r.cargo)/vehicle(r).kg]:[net+' of 4',net/4])+
  P.state({meters:[r.needs.strength,...(r.gear.vehicle==='cycle'?[]:[r.needs.diesel/CARE.dieselL]),r.needs.wear],v:driving?Math.round(Math.abs(r.speed)*3.6):kg.toFixed(1),unit:driving?'km/h':'kg in the jhuri',note:driving?'Tk '+r.money:note,gauge:['basket',driving?weight(r.cargo)/vehicle(r).kg:kg/100,C.mint]})+
@@ -63,7 +63,7 @@ export function setup(map:MapData){
  wrap(button('start','Start season','mustard')+button('harvest','30 May harvest')+button('back','Back')))
 }
 export function pause(r:Run){
- card(big('Paused')+P.title(tk(r.money)+' · '+r.home)+P.body('WASD to move · Shift to run or cruise')+P.body('F to pull · E to empty, load, ride or sell')+button('play','Keep playing','mustard')+
+ card(big('Paused')+P.title(tk(r.money)+' · '+r.home)+P.body('WASD to move · Shift to run or cruise')+P.body('F to pull · E to empty, load, ride or sell')+button('play','Keep playing','mustard')+(phase(r)==='harvest'&&!r.job&&!r.watching?button('watch','Night watch'):'')+
  wrap(button('chart','Chart')+button('jobs','Jobs'))+wrap(button('calendar','Calendar')+button('sleep','End day'))+button('check','Gate check '+(r.check?'on':'off'))+button('visits',r.pickers?'Night watch on':'Quiet nights')+
  button('runs','Saves')+button('quit','Save and quit')+button('end','End run'),'ink','pauseCard')
 }
@@ -112,4 +112,17 @@ export function ledger(r:Run,a:ReturnType<typeof advance>){
 export function gear(r:Run){
  card(big('October to January')+P.title('Pocket · '+tk(r.money))+
  Object.entries(shop).map(([k,v])=>!('price' in v)||k==='row'&&r.home!=='porsha'?'':P.panel('line',[2,4],P.title(v.name)+button('buy-'+k,tk(v.price)),'row sp g16')).join('')+button('spring','Start season '+r.season,'mustard'))
+}
+import {can} from '../jobs/run'
+import {stage} from '../sim/work'
+export function conditions(r:Run){
+ const c=can(r),rope=c.ropes&&stage(r)?.kind==='pick'?'<div class="row g8">'+r.ropes.slice(0,c.ropes).map(v=>P.body(v>=KOTA.ropeFillS?'Catch!':Math.ceil(KOTA.ropeFillS-v)+'s','must')).join('')+' · Space · Sheet</div>':''
+ const msg=r.warningS>0?'Nor’wester · '+Math.ceil(r.warningS)+' s '+(r.permit?'Note issued':button('note','Early note')):r.hitS>0?'Hail · shelter the van':r.fallenKg>0?'Hold G near trees · '+Math.ceil(r.fallenKg)+' kg fallen':r.pulpKg?'E at a haat board · '+Math.round(r.pulpKg)+' kg for pulp':''
+ if(rope||msg)element('hud').insertAdjacentHTML('beforeend',P.put('Weather',r.warningS>0?'red':'ink',[2,6],'top:24%;left:50%;transform:translateX(-50%)',msg+rope))
+}
+export function watchHud(r:Run,w:Region){
+ pads(['l','Lamp'],r.pickers?[' ','Whistle']:['f','Gather']);commitPads()
+ element('hud').innerHTML=P.place(w.near.en,'Night watch · '+clock(r.hour),w.near.bn)+P.score(r.score,r.streak.toFixed(1))+
+ P.task(icon('tree'),'Night watch',!r.pickers?'Gather the storm drop':r.visitor==='leave'?'Stand in the gap':r.visitor==='tree'?'Whistle now':r.visitor?'Light the lamp':'Listen by the hedge',null)+
+ mini(r.pose,w,r.visitor==='leave'?r.gap:r.visitor?r.guest:r.post)+P.keys(r.pickers?[['L',r.lamp?'Lamp off':'Lamp on'],['Space','Whistle'],['WASD','Move']]:[['F','Gather'],['L','Lamp']])+notice(r.toastS>0?r.toast:'')+'<div class="pause">'+button('escape','II')+'</div>'
 }

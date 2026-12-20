@@ -34,3 +34,12 @@ J opens the nearest board from anywhere. Long transfers move the player and van 
 
 Next is storm, watch and crew play.
 
+
+## 5. Watch the orchard, catch crew baskets and gather storm drop
+
+Added a 90 s forecast, changing daylight, hail and rain, crop damage, early notes, pulp sales, night shifts, lamp, whistle, gap, dog and crew basket timers. Reused Sylhet's weather and crew patterns and the mission storm and can rules. Build and Chromium play passed.
+
+The free watch starts at the current post. Contract watches use the block's machan. The crew sheet is a timed catch with Space. The warning uses the fog and a countdown. A quiet watch has storm drop and a goat.
+
+Next is train, truck, export, lease and courier work.
+

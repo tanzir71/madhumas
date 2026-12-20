@@ -1,4 +1,5 @@
 // From reference/missions/orchard.js and ../sylhet/src/sim/tea.ts
+import {weatherState,raining} from './weather'
 import {newRun} from '../jobs/run'
 import type {Call} from '../jobs/market'
 import {baganTrees,baganSpots} from '../world/world.js'
@@ -19,7 +20,7 @@ export function begin(home:Place,seed='aam-1530',who='man',gentle=true,pickers=t
  const trees=locate(base.trees,home),t=trees.find(t=>t.variety==='khirsapat')||trees[0]
  const pose={x:t.x+1.5,z:t.z+1.5,ry:Math.PI*1.25,on:'foot'}
  const spots=baganSpots(home,0)
- return {...base,destination:-1,contractKg:0,flat:false,delay:0,workS:0,workTree:"",planted:0,watering:false,day:9,hour:7,trees,pose,safePose:{...pose},speed:0,stride:0,needs:{strength:1,diesel:8,wear:1},
+ return {...base,...weatherState(),destination:-1,contractKg:0,flat:false,delay:0,workS:0,workTree:"",planted:0,watering:false,day:9,hour:7,trees,pose,safePose:{...pose},speed:0,stride:0,needs:{strength:1,diesel:8,wear:1},
  cargo:[] as Lot[], cruise:false,repairS:0,check:true,vanAngle:-Math.PI/2, knockS:0,elapsed:0, jamS:0,marketKey:'',calls:[] as Call[],cool:[] as number[],pushed:[] as boolean[],marketIndex:0,queueS:0,
  net:[] as Lot[],tarp:[] as Lot[],lots:[] as Lot[],
  tarpAt:point(spots.tarp),van:point(spots.van),emptyS:0,sapS:0,pullS:0,beatS:0,swings:0,netCount:0,aim:0,
@@ -40,13 +41,13 @@ export function stepPick(r:Run,t:Branch|undefined,pull:boolean,empty:boolean,dt:
  const b=branch(r,easy)
  if((r.beatS+=dt)>=b.period){r.beatS=0;r.swings++}
  if(r.emptyS>0){
-  if((r.emptyS-=dt)<=0){r.tarp.push(...r.net.splice(0));r.netCount=0;r.sapS=FRUIT.sapS;tell(r,'Sap draining on the tarp')}
+  if((r.emptyS-=dt)<=0){r.tarp.push(...r.net.splice(0));r.netCount=0;r.sapS=FRUIT.sapS*(raining(r)?2:1);tell(r,'Sap draining on the tarp')}
   return
  }
  if(r.tarp.length&&(r.sapS-=dt)<=0)pack(r)
  if(empty&&r.net.length){r.emptyS=KOTA.emptyS;return}
  if(empty&&r.tarp.length){pack(r);return}
- if(!pull||!t||r.pullS>0||!ready(t,r.day,r.permit))return
+ if(!pull||!t||r.pullS>0||!ready(t,r.day,r.permitFor===t.variety))return
  const room=FRUIT.jhuriKg-weight(r.lots)-weight(r.tarp)-weight(r.net)
  if(room<.1||r.netCount>=KOTA.netCap)return
  const kg=Math.min(HAND.batchKg,t.crop,room)

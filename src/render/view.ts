@@ -66,8 +66,8 @@ export async function startView(map:MapData,r:Run){
 export function draw(map:MapData,r:Run,prev:Pose,alpha:number,dt:number,cover:boolean){
  const p=r.pose,x=prev.x+(p.x-prev.x)*alpha,z=prev.z+(p.z-prev.z)*alpha,w=region
  if(!building&&(Math.hypot(x-cx,z-cz)>VIEW.rebuildM||revision!==r.revision))void refresh(map,r)
- const driving=p.on!=='foot',t=under(r),aim=!driving&&!!t&&ready(t,r.day,r.permit)&&r.speed<.2
- const aspect=innerWidth/innerHeight,desired=driving?VIEW.roadM:cover?VIEW.walkM:aim?VIEW.kotaM:VIEW.walkM
+ const driving=p.on!=='foot',t=under(r),aim=!r.watching&&!driving&&!!t&&ready(t,r.day,r.permit)&&r.speed<.2
+ const aspect=innerWidth/innerHeight,desired=r.watching?VIEW.watchM:driving?VIEW.roadM:cover?VIEW.walkM:aim?VIEW.kotaM:VIEW.walkM
  const y=Math.max(w.height(x,z),w.edge(x,z)>0?0:-10)+(w.road(x,z)[0]<0?.34:0)
  for(const m of fleet.values())m.visible=false
  const name=({cycle:'cycle_van',van:'motor_van',pickup:'pickup'} as Record<string,string>)[r.gear.vehicle]
@@ -104,5 +104,72 @@ export function draw(map:MapData,r:Run,prev:Pose,alpha:number,dt:number,cover:bo
  sun.target.position.set(Math.round(x/unit)*unit,0,Math.round(z/unit)*unit)
  sun.position.set(M.dir[0]*160,M.dir[1]*160,M.dir[2]*160).add(sun.target.position)
  patch.update(x,z,view,aspect,phone||options.low)
- renderer.render(scene,camera)
+ atmosphere(r,map,dt);renderer.render(scene,camera)
+}
+import {WEATHER,ORCHARD} from '../tuning'
+import {raining} from '../sim/weather'
+import {stage,target} from '../sim/work'
+import {can} from '../jobs/run'
+const rainGeo=new T.BufferGeometry(),drops=new Float32Array(WEATHER.rainDrops*6)
+rainGeo.setAttribute('position',new T.BufferAttribute(drops,3))
+const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xa3bdb5}))
+rain.frustumCulled=false;scene.add(rain)
+const extras=new Map<string,T.Object3D>(),waiting=new Set<string>()
+function extra(k:string,id:string,x:number,z:number,ry=0,lift=0){
+ const key=k+id
+ const o=extras.get(key)
+ if(!o){
+ if(!waiting.has(key)){
+ waiting.add(key)
+ void load(k).then(v=>{
+ const a=v.clone(true);a.traverse((n:T.Object3D)=>{if(['lower_sit','hat_gamcha','hat_mathal'].includes(n.name))n.visible=false})
+ a.visible=false;extras.set(key,a);scene.add(a)
+ })
+ }
+ return
+ }
+ o.visible=true;o.position.set(x,region.height(x,z)+lift,z);o.rotation.y=ry
+}
+const fog=new T.Color(),tint=new T.Vector3(),tmp=new T.Color()
+let lastMood='',fade=0
+function atmosphere(r:Run,map:MapData,dt:number){
+ const p=r.pose,wet=raining(r),key=r.watching||r.hour>19?'night':wet?'storm':r.hour<6?'dawn':r.hour<7?'fogm':r.hour>17?'dusk':'day'
+ const mood=MOOD[key]
+ if(lastMood!==key){fade=lastMood?WEATHER.fadeS:0;lastMood=key}
+ const f=options.motion||r.watching||fade<dt?1:dt/fade
+ fade-=dt
+ sun.intensity+=(mood.sunI-sun.intensity)*f;sky.intensity+=(mood.hemiI-sky.intensity)*f
+ sun.color.lerp(tmp.set(mood.sun),f);sky.color.lerp(tmp.set(mood.sky),f);sky.groundColor.lerp(tmp.set(mood.ground),f)
+ fog.set(mood.fog)
+ if(r.warningS>0)fog.lerp(tmp.set('#a6927a'),1-r.warningS/WEATHER.warnS)
+ U.uFogC.value.lerp(fog,f);(scene.background as T.Color).copy(U.uFogC.value)
+ U.uTint.value.lerp(tint.fromArray(mood.tint),f)
+ U.uSL.value.set(p.x,p.z,0,r.lamp?1:0);U.uSLr.value=ORCHARD.thief.lampM
+ rain.visible=wet&&!options.motion
+ if(rain.visible){
+ for(let i=0;i<drops.length;i+=6){
+ const x=p.x+((i*47.31-r.elapsed*6)%76+76)%76-38,z=p.z+i*8.191%70-35,y=cy+((i*6.13-r.elapsed*22)%22+22)%22
+ drops[i]=x;drops[i+1]=y;drops[i+2]=z;drops[i+3]=x+.18;drops[i+4]=y+(r.hitS>0?.34:.8);drops[i+5]=z
+ }
+ rainGeo.attributes.position.needsUpdate=true
+ }
+ for(const o of extras.values())o.visible=false
+ if(r.watching){
+ extra('machan','post',r.post.x-2,r.post.z-2)
+ if(r.pickers&&r.visitor){
+ extra('night_picker','',r.guest.x,r.guest.z,r.visitor==='leave'?Math.PI/2:-Math.PI/2)
+ if(r.visitor!=='approach')extra('item_sack','',r.guest.x+.6,r.guest.z)
+ }
+ if(!r.pickers)extra('goat','',r.gap.x,r.gap.z)
+ if(can(r).dog)extra('dog','',p.x+1,p.z-1)
+ if(r.lamp)extra('item_lamp','',p.x+.6,p.z,0,1)
+ }
+ if(r.fallenKg>0)for(let i=0;i<12;i++){const t=r.watching?r.post:r.trees[i];extra('mango_fall',String(i),t.x+Math.sin(i)*2,t.z+Math.cos(i)*2)}
+ if(r.aboard.crew&&p.on==='foot'){
+ for(let i=0;i<r.aboard.crew;i++)extra(i%2?'picker':'picker_woman',String(i),p.x+2+i,p.z-1+i,Math.PI)
+ if(stage(r)?.kind==='pick'){
+ const q=target(r,map)
+ for(let i=0;i<can(r).ropes;i++)extra('jhuri','rope'+i,q.x+i*1.2-1,q.z+1,0,Math.max(0,5-r.ropes[i]*.55))
+ }
+ }
 }

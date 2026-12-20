@@ -3,18 +3,18 @@ import {sitesFrom} from '../jobs/world'
 import {act,offersFor,can,type Stage,type Job} from '../jobs/run'
 import {type Run,tell} from './picking'
 import {point,dist,type MapData,type Point} from '../world/map'
-import {baganTrees} from '../world/world.js'
+import {baganSpots,baganTrees} from '../world/world.js'
 import {DRIVE,PACE,LIMITS,WORK} from '../tuning'
 export const stage=(r:Run)=>r.job?.stages[r.stage]
 export const twist=(r:Run,name:string)=>!!r.job?.twists.includes(name)
-const allowed=['pick','haul','spray','bag','water','salvage','gift','supply']
+const allowed=['pick','haul','spray','bag','water','salvage','gift','supply','night']
 export function offers(r:Run,map:MapData,id:number){
  r.siteId=id
  const sites=sitesFrom(map.places),out:Job[]=[]
  for(let i=0;i<40&&out.length<3;i++){
  for(const job of offersFor(sites,{...r,reroll:r.reroll+i})){
  if(!allowed.includes(job.type)||out.some(j=>j.type===job.type)&&i<10)continue
- job.twists=job.twists.filter(t=>!['norwester','check'].includes(t))
+ if(!r.check)job.twists=job.twists.filter(t=>t!=='check')
  out.push(job);if(out.length===3)break
  }
  }
@@ -29,6 +29,7 @@ export function treesAt(map:MapData,s:Stage){
 export function target(r:Run,map:MapData,s=stage(r)):Point{
  if(!s)return r.destination>=0?point(map.places[r.destination].board):r.van
  const p=map.places[s.site]
+ if(s.kind==='guard')return point(baganSpots(p,s.p.bagan).machan)
  if(s.p.bagan!==undefined){
  const trees=treesAt(map,s)
  return trees[Math.floor(r.stageProgress)%trees.length]

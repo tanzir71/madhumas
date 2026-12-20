@@ -46,7 +46,7 @@ export function advance(r:Run,map:MapData){
  }
  }
  r.needs.strength=Math.min(1,r.needs.strength+SEASON.restStrength)
- r.jamS=0;r.marketKey='';r.cruise=false;r.speed=0;r.revision++
+ r.forecastDay=r.stormDay=-1;r.warningS=r.hitS=0;r.permitFor='';r.jamS=0;r.marketKey='';r.cruise=false;r.speed=0;r.revision++
  return card
 }
 export const shop={...GEAR,dog:{name:'Watch dog',price:CARE.dog},row:{name:'Young Amrapali row',price:SEASON.rowTk}}

@@ -39,10 +39,10 @@ export function line(p:{x:number,z:number},path:number[][]){
 export function workHud(r:Run,map:MapData,w:Region,routes:Routes){
  const s=stage(r)!,j=r.job!,p=r.pose,q=target(r,map),near=nearWork(r,map,s),drive=p.on!=='foot',need=amount(s)
  const message=s.kind==='load'&&s.p.boxes?'Load '+s.p.boxes+' boxes':fill(STAGE[s.kind as keyof typeof STAGE],s.p)
- const use=['crew','deliver'].includes(s.kind),automatic=['reach','transfer'].includes(s.kind)
+ const use=['crew','deliver','guard'].includes(s.kind),automatic=['reach','transfer'].includes(s.kind)
  const hint=near?(automatic?'Stop here':use?'E · Confirm':'Hold F · '+s.kind):way(p,q)
  const actions=near&&!automatic?[[use?'e':'f',use?'Confirm':'Work']]:[]
- pads(['e',drive?'Off':'Ride'],...(drive?[['w','Gas']]:[]),...actions.filter(a=>a[0]!=='e'));commitPads()
+ pads(['e',near&&use?'Use':drive?'Off':'Ride'],...(drive?[['w','Gas']]:[]),...actions.filter(a=>a[0]!=='e'),...(r.aboard.crew&&s.kind==='pick'?[[' ','Catch']]:[]));commitPads()
  const html=P.place(w.near.en,DAYS[r.day].date+' · '+clock(r.hour),w.near.bn)+P.score(r.score,r.streak.toFixed(1))+
  P.task(r.jobIndex+1,message,hint,[Math.floor(r.stageProgress)+' / '+need,r.stageProgress/need])+
  P.state({meters:[r.needs.strength,r.needs.wear],v:drive?Math.round(Math.abs(r.speed)*3.6):r.contractKg,unit:drive?'km/h':'kg loaded',note:j.timeLimitS?time(j.timeLimitS-r.jobClockS):tk(j.pay),gauge:['basket',r.stageProgress/need,C.mint]})+
