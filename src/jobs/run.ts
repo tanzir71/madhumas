@@ -1,7 +1,7 @@
 // From reference/missions/run.js
 // One run: seasons of sixteen played days, for ever, until three seasons fall short of the dues. Plain data and pure changes, so it can be saved at any moment.
 import type {Lot,Tree} from './orchard'
-export type Job={type:string,area?:string,stages:Stage[],timeLimitS:number,score:number,pay:number,twists:string[],p:Record<string,any>,big?:boolean}
+export type Job={type:string,area?:string,stages:Stage[],id:string,kg:number,crew:number,slot:number,metres:number,expectedS:number,heat:number,night:boolean,deadlineH:number|null,timeLimitS:number|null,score:number,pay:number,twists:string[],p:Record<string,any>,big?:boolean}
 export type Stage={kind:string,site:number,x:number,z:number,radiusM:number,p:Record<string,any>}
 import { makeRng } from './rng.js';
 import { plant, morning, ripen } from './orchard.js';
@@ -68,3 +68,6 @@ export const summary = (run:Base, when = 0) => ({ id: `${run.seed}:${run.season}
 export { DOY, ORCHARD };
 
 export type Row=ReturnType<typeof summary>
+
+import {makeOffers,type Site} from './generator'
+export const offersFor = (sites:Site[], run:Base) => makeOffers(sites, { ...run, siteId: run.siteId ?? sites.find((s) => s.key === run.siteKey)!.id });

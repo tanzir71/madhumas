@@ -209,3 +209,10 @@ article>*{flex-shrink:0}
 .dates{display:grid;gap:4px}.dates>div{border-bottom:2px solid var(--raise);min-height:26px;flex-wrap:wrap}
 #hud [data-name="Place sign"],#hud [data-name="Chart window"]{pointer-events:auto;cursor:pointer}
 
+.offer{background:none;text-align:left;min-height:80px;font:inherit}
+.map{position:relative;width:min(340px,52vw);flex:none}
+.map img{width:100%;height:auto}.map svg{position:absolute;inset:0}
+.atlas{display:flex;gap:10px;align-items:start}
+.places{max-height:min(440px,54vh);overflow:auto;touch-action:pan-y}
+.places button{flex-shrink:0}
+

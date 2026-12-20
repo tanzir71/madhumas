@@ -32,7 +32,7 @@ export function care(r:Run,hold:boolean,hanging:boolean,basin:boolean,dt:number)
 export function advance(r:Run,map:MapData){
  r.lots.push(...r.net.splice(0),...r.tarp.splice(0));r.sapS=r.netCount=r.emptyS=r.workS=0;r.watering=false
  const gap=DOY[r.day+1]-DOY[r.day]
- ripen(r.cargo,r.day+1,gap*(r.year.key==='heat'?1.5:1))
+ ripen(r.cargo,r.day+1,gap*(r.year.key==='heat'||r.job?.twists.includes('heat')?1.5:1))
  const card=act.nextDay(r)
  if(card.kind==='settle'&&!r.over){
  r.cargo=[];r.trees=locate(r.trees,map.place(r.home))

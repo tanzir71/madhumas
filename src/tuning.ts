@@ -91,3 +91,4 @@ export const HAND={batchKg:6.25,easyS:.7,points:10,tipM:4,toastS:1.5,delayS:.26}
 export const DRIVE={brakeMps2:8,coastMps2:4,offFactor:.4,reverseMps:4,knocks:8,knockMs:4,turnDegS:[90,80,70],accelS:[3,2.6,3],repairS:15,repairTk:350,serviceM:20,reachM:5,haatM:72,trafficMs:6,passM:1.5,hitM:1.6,passPoints:40,jamS:42,jamM:250,warningS:3}
 
 export const SEASON={restStrength:.5,rowTk:8000,rowTrees:10,basinS:9}
+export const WORK={treeM:5,kgS:30,boxS:3,gatherKgS:6,flatS:20,strengthS:CARE.strengthS}

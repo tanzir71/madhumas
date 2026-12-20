@@ -1,4 +1,7 @@
 // From ../sylhet/src/main.ts
+import {work,offers,accept,twist,stage,nearWork,type Routes} from './sim/work'
+import {boardMenu,chart,workHud} from './ui/jobs'
+import type {Job} from './jobs/run'
 import {advance,care,tending,buy} from './sim/season'
 import './ui/style.css'
 import {Timer} from 'three'
@@ -24,10 +27,12 @@ const map=await loadMap()
 let r=begin(map.place('puthia')),prev={...r.pose},screen='title'
 await Promise.all([startView(map,r),document.fonts.load('700 18px "Anek Bangla"')])
 const saves=makeSaves(),files={saves,importReport:'',revision:0}
-let active=false
+let active=false,jobs:Job[]=[]
+const routes:Routes=await (await fetch('./world/routes.json')).json()
+function paint(){if(r.job)workHud(r,map,region,routes);else hud(r,region,map,routes)}
 const auto=autosave(saves,()=>active?r:null)
 function cover(){screen='title';active=false;ui.cover(saves.loadRun(),saves.persistent)}
-function play(){screen='play';element('menu').innerHTML='';clearInput();hud(r,region,map)}
+function play(){screen='play';element('menu').innerHTML='';clearInput();paint()}
 async function start(run:Run,fresh=false){
  screen='loading';ui.card(ui.big('Opening the orchard…'))
  r=Object.assign(begin(map.place(run.home)),run);prev={...r.pose};await startView(map,r);active=true;auto.now();if(fresh){screen='morning';ui.morning(r)}else play()
@@ -39,6 +44,16 @@ function receipt(){
 }
 function action(k:string){
  if(screen==='loading')return
+ if(k==='jobs'||k==='reroll'){
+ screen='jobs';if(k==='reroll')act.reroll(r)
+ jobs=r.job?[]:offers(r,map,region.near.id)
+ boardMenu(r,jobs,region.near.en);return
+ }
+ if(k==='mine'){r.destination=map.place(r.home).id;play();return}
+ if(k==='abandon'){act.fail(r,region.near.id);r.contractKg=0;auto.now();play();return}
+ if(k.startsWith('take-')){accept(r,jobs[Number(k.slice(5))]);auto.now();play();return}
+ if(k==='chart'){screen='chart';chart(r,map,region,routes);return}
+ if(k.startsWith('place-')){r.destination=Number(k.slice(6));play();return}
  if(k==='calendar'){screen='calendar';ui.calendar(r,active);return}
  if(k==='go'||k==='play'){play();return}
  if(k==='shop'||k.startsWith('buy-')){screen='shop';if(k!=='shop')buy(r,k.slice(4));ui.gear(r);auto.now();return}
@@ -121,12 +136,21 @@ function loop(ms:number){
  const driving=r.pose.on!=='foot',enter=tapped('e'),run=(held('shift')||stickRun())&&r.needs.strength>0
  r.elapsed+=dt;r.knockS-=dt;r.hour+=dt/CLOCK.hourS
  if(r.hour>=CLOCK.dayEnd)action('sleep')
+ if(tapped('j'))action('jobs')
+ if(tapped('m'))action('chart')
  if(tapped('c'))action('calendar')
  if(tapped('r'))action('r')
- if(driving){if(tapped('shift'))r.cruise=!r.cruise;drive(r,region,-v,h,dt)}
+ if(driving){if(tapped('shift'))r.cruise=!r.cruise;drive(r,region,-v,h,dt,twist(r,'rain'))}
  else walk(r,region,h,v,run&&weight(r.lots)<FRUIT.jhuriKg,dt,weight(r.lots)>=FRUIT.jhuriKg?MOVE.fullFactor:under(r)?MOVE.treeFactor:1,r.trees)
  if(tapped('f')||Math.abs(r.speed)>.2&&!driving)r.needs.strength=Math.max(0,r.needs.strength-dt*(run?2:1)/CARE.strengthS)
  flow(r,region,dt)
+ if(r.job){
+ const before=r.stage,s=stage(r)!,occupied=nearWork(r,map,s)&&['deliver','crew'].includes(s.kind)
+ if(enter&&!occupied)board(r)
+ const travel=work(r,map,held('f'),enter||tapped('q'),dt)
+ if(r.stage!==before||!r.job)auto.now()
+ if(travel)void start(r)
+ }else{
  const empty=!driving&&!!(r.net.length||r.tarp.length)
  if(tending(r))care(r,held('f'),tapped('t'),tapped('water')||tapped('w'),dt)
  stepPick(r,driving?undefined:under(r),tapped('f'),enter&&empty,dt)
@@ -135,8 +159,9 @@ function loop(ms:number){
  if(market(r,region.near)&&r.cargo.length){if(openRow(r,region.near.key)){r.speed=0;r.cruise=false;screen='market';ui.row(r)}}
  else board(r)
  }
+ }
  if(r.knockS<=0)Object.assign(r.safePose,r.pose)
- if((hudS-=dt)<=0||pressed.size){hud(r,region,map);hudS=.08}
+ if((hudS-=dt)<=0||pressed.size){paint();hudS=.08}
  }
  pressed.clear()
  }

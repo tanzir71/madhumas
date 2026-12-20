@@ -25,3 +25,12 @@ Added the season start, morning card, calendar, spray and traps, bagging, water,
 
 Next is the job board and chart.
 
+
+## 4. Take orchard and delivery jobs across 21 places
+
+Ported the supplied generator, world sites, lens, RNG and job text. Added offer selection, eight job types, road twists, timers, stage saves, the map and transfer cut. Reused Sylhet's jobs, board and route overlay code. Build and Chromium play passed.
+
+J opens the nearest board from anywhere. Long transfers move the player and van together. Contract fruit is accounted for separately from the player's fruit and contract tools are lent. The supplied landmarks and roads are in the streamed scene.
+
+Next is storm, watch and crew play.
+

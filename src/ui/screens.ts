@@ -1,4 +1,6 @@
 // From reference/ui/screens.js and ../sylhet/src/ui/screens.ts
+import {type Routes,route} from '../sim/work'
+import {line} from './jobs'
 import {point,type MapData} from '../world/map'
 import {atBoard,homeMarket,byVan,market,vehicle} from '../sim/road'
 import {CARE,GEAR,HOMES,DRIVE} from '../tuning'
@@ -14,7 +16,7 @@ import {type Run,under,weight,branch} from '../sim/picking'
 import {variety,ready} from '../jobs/orchard'
 import {DAYS,KOTA,FRUIT} from '../tuning'
 import {dist,type Region} from '../world/map'
-export function hud(r:Run,w:Region,map:MapData){
+export function hud(r:Run,w:Region,map:MapData,routes:Routes){
  const driving=r.pose.on!=="foot",p=r.pose,t=driving?undefined:under(r),net=r.netCount,kg=weight(r.lots),full=kg+weight(r.net)+weight(r.tarp)>=FRUIT.jhuriKg-.05
  const next=r.trees.filter(x=>ready(x,r.day,r.permit)).sort((a,b)=>dist(a,p)-dist(b,p))[0]
  const aim=t&&ready(t,r.day,r.permit)&&r.speed<.2&&!full&&!r.emptyS&&net<KOTA.netCap
@@ -24,9 +26,10 @@ export function hud(r:Run,w:Region,map:MapData){
  const sway=aim?'<div class="p-ink row g8" id="sway">'+icon('kota',24,C.mint)+'<span class="row" style="gap:2px">'+Array.from({length:13},(_,i)=>'<i class="'+(i===b.tick?'tick':i>=5&&i<=7?'good':'')+'"></i>').join('')+'</span>'+P.body(b.rest?'Rest · F':'Wait',b.rest?'must':'mut')+'</div>':''
  const place=w.near,at=atBoard(r,place),sale=!!market(r,place)&&r.cargo.length>0
  const grow=tending(r),bloom=r.day<2,trees=r.trees.filter(a=>bloom?!a.sprayed&&!a.trapped:a.bagged<1||!a.water).sort((a,b)=>dist(a,p)-dist(b,p))
- const goal=grow&&!driving?(trees[0]||r.van):driving?(r.cargo.length?point(homeMarket(r,map).board):next||r.tarpAt):kg||r.cargo.length&&!net?r.van:next||r.van
+ const dest=r.destination>=0?r.destination:driving&&r.cargo.length?homeMarket(r,map).id:-1
+ const goal=r.destination>=0?point(map.places[r.destination].board):grow&&!driving?(trees[0]||r.van):driving?(r.cargo.length?point(homeMarket(r,map).board):next||r.tarpAt):kg||r.cargo.length&&!net?r.van:next||r.van
  const interact=sale?'Sell':driving?'Get off':byVan(r)?kg?'Load':'Ride':net?'Empty':r.tarp.length?'Pack early':''
- const task=grow&&!driving?(bloom?'Spray or trap':'Bag and water'):driving?(r.cargo.length?homeMarket(r,map).en+' haat':'Orchard'):kg&&!net&&!aim?'Walk to the van':t?variety(t.variety).en:'Your trees'
+ const task=r.destination>=0?map.places[r.destination].en:grow&&!driving?(bloom?'Spray or trap':'Bag and water'):driving?(r.cargo.length?homeMarket(r,map).en+' haat':'Orchard'):kg&&!net&&!aim?'Walk to the van':t?variety(t.variety).en:'Your trees'
  const info=grow&&!driving&&!interact?(!t?'Walk to a tree':r.watering?'Watering…':bloom?(t.sprayed?'Sprayed':t.trapped?'Trapped':r.day?'Full bloom · use T':'Hold F · Tk 120'):(t.bagged?'Bagged':'Hold F to bag')+(t.water?' · Wet':' · Water with W')):r.repairS>0?'Fixing · '+Math.ceil(r.repairS)+' s':r.queueS>0?'Desk queue · '+Math.ceil(r.queueS)+' s':sale?'E · Compare ten calls':driving?way(p,goal)+' · '+(r.cruise?'Cruise':'Shift to cruise'):byVan(r)?'E · '+interact:hint
  const grade=(g:string)=>Math.round(weight(r.lots.filter(l=>l.grade===g)))
  const note=kg?'A '+grade('A')+' · B '+grade('B')+' · C '+grade('C'):'Stem down on the tarp'
@@ -36,7 +39,7 @@ export function hud(r:Run,w:Region,map:MapData){
  element('hud').innerHTML=P.place(place.en,DAYS[r.day].date+' · '+clock(r.hour),place.bn).replace('data-name="Place sign"','data-act="calendar" data-name="Place sign"')+P.score(r.score,r.streak.toFixed(1))+
  P.task(icon('mango'),task,info,grow&&t?[Math.floor(r.workS*100)+'%',r.workS]:driving?[weight(r.cargo).toFixed(0)+' kg',weight(r.cargo)/vehicle(r).kg]:[net+' of 4',net/4])+
  P.state({meters:[r.needs.strength,...(r.gear.vehicle==='cycle'?[]:[r.needs.diesel/CARE.dieselL]),r.needs.wear],v:driving?Math.round(Math.abs(r.speed)*3.6):kg.toFixed(1),unit:driving?'km/h':'kg in the jhuri',note:driving?'Tk '+r.money:note,gauge:['basket',driving?weight(r.cargo)/vehicle(r).kg:kg/100,C.mint]})+
- P.keys(active)+mini(p,w,goal)+sway+notice(r.toastS>0?r.toast:at?'R · Tea and repairs':!aim?way(p,goal):'')+'<span class="pause">'+(at?button('r','Stall'):'')+button('escape','II')+'</span>'
+ P.keys([...active,['J','Jobs']])+mini(p,w,goal,line(p,route(routes,w.near.id,dest))).replace('data-name="Chart window"','data-act="chart" data-name="Chart window"')+sway+notice(r.toastS>0?r.toast:at?'R · Tea and repairs':!aim?way(p,goal):'')+'<span class="pause">'+(at?button('r','Stall'):'')+button('escape','II')+'</span>'
 }
 export const clock=(h:number)=>String(Math.floor(h)%24).padStart(2,'0')+':'+String(Math.floor(h*60)%60).padStart(2,'0')
 export const tk=(n:number)=>'Tk '+n.toLocaleString('en-IN')
@@ -61,7 +64,7 @@ export function setup(map:MapData){
 }
 export function pause(r:Run){
  card(big('Paused')+P.title(tk(r.money)+' · '+r.home)+P.body('WASD to move · Shift to run or cruise')+P.body('F to pull · E to empty, load, ride or sell')+button('play','Keep playing','mustard')+
- wrap(button('calendar','Calendar')+button('sleep','End day'))+button('check','Gate check '+(r.check?'on':'off'))+button('visits',r.pickers?'Night watch on':'Quiet nights')+
+ wrap(button('chart','Chart')+button('jobs','Jobs'))+wrap(button('calendar','Calendar')+button('sleep','End day'))+button('check','Gate check '+(r.check?'on':'off'))+button('visits',r.pickers?'Night watch on':'Quiet nights')+
  button('runs','Saves')+button('quit','Save and quit')+button('end','End run'),'ink','pauseCard')
 }
 export function history(rows:Row[],report=''){
@@ -98,7 +101,7 @@ export function calendar(r:Run,active:boolean){
 export function morning(r:Run,msg=''){
  card(strip(r)+big(DAYS[r.day].date+' · '+r.home)+P.title(r.year.en)+P.body((opens(r)?opens(r)+' opens today':DAYS[r.day].tree||phase(r))+(r.holiday===r.day?' · Eid week, fewer buyers':'')+' · '+tk(r.money))+
  P.body(msg,'must')+P.panel('paper',[6,8],P.spr('v_mango_old',92,68)+'<span class="col">'+P.title('Your orchard')+P.body(r.day===0?'Spray now or hang traps':r.day===1?'Full bloom · traps protect bees':tending(r)?'Bag and water the fruit':'Pick, grade and sell')+'</span>')+
- wrap(button('go','Go to the trees','mustard')+button('calendar','Calendar')+button('sleep','End day')),'ink')
+ wrap(button('go','Go to the trees','mustard')+button('jobs','Jobs')+button('calendar','Calendar')+button('sleep','End day')),'ink')
 }
 export function ledger(r:Run,a:ReturnType<typeof advance>){
  if(!('paid' in a))return
