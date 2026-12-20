@@ -154,6 +154,16 @@ function atmosphere(r:Run,map:MapData,dt:number){
  rainGeo.attributes.position.needsUpdate=true
  }
  for(const o of extras.values())o.visible=false
+ if(r.job?.type==='train'){
+ const station=map.places[r.job.stages.at(-1)!.site].station!
+ if(dist(p,station)<110){
+ const a=Math.PI/2-station.dir*Math.PI/180
+ extra('loco','train',station.x,station.z,a)
+ for(let i=1;i<=3;i++)extra('luggage_van','car'+i,station.x-14*i*Math.sin(a),station.z-14*i*Math.cos(a),a)
+ }
+ }
+ if(r.job?.type==='truck'&&stage(r)?.kind==='deliver'){const s=stage(r)!;extra('truck_mango','buyer',s.x+5,s.z+5)}
+ if(r.job?.type==='courier')extra('box_stack','counter',r.van.x-1,r.van.z)
  if(r.watching){
  extra('machan','post',r.post.x-2,r.post.z-2)
  if(r.pickers&&r.visitor){

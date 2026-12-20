@@ -100,7 +100,7 @@ export function calendar(r:Run,active:boolean){
 }
 export function morning(r:Run,msg=''){
  card(strip(r)+big(DAYS[r.day].date+' · '+r.home)+P.title(r.year.en)+P.body((opens(r)?opens(r)+' opens today':DAYS[r.day].tree||phase(r))+(r.holiday===r.day?' · Eid week, fewer buyers':'')+' · '+tk(r.money))+
- P.body(msg,'must')+P.panel('paper',[6,8],P.spr('v_mango_old',92,68)+'<span class="col">'+P.title('Your orchard')+P.body(r.day===0?'Spray now or hang traps':r.day===1?'Full bloom · traps protect bees':tending(r)?'Bag and water the fruit':'Pick, grade and sell')+'</span>')+
+ P.body((r.slipTk?'Dhaka slip · '+tk(r.slipTk)+' · ':'')+msg,'must')+P.panel('paper',[6,8],P.spr('v_mango_old',92,68)+'<span class="col">'+P.title('Your orchard')+P.body(r.day===0?'Spray now or hang traps':r.day===1?'Full bloom · traps protect bees':tending(r)?'Bag and water the fruit':'Pick, grade and sell')+'</span>')+
  wrap(button('go','Go to the trees','mustard')+button('jobs','Jobs')+button('calendar','Calendar')+button('sleep','End day')),'ink')
 }
 export function ledger(r:Run,a:ReturnType<typeof advance>){
@@ -125,4 +125,15 @@ export function watchHud(r:Run,w:Region){
  element('hud').innerHTML=P.place(w.near.en,'Night watch · '+clock(r.hour),w.near.bn)+P.score(r.score,r.streak.toFixed(1))+
  P.task(icon('tree'),'Night watch',!r.pickers?'Gather the storm drop':r.visitor==='leave'?'Stand in the gap':r.visitor==='tree'?'Whistle now':r.visitor?'Light the lamp':'Listen by the hedge',null)+
  mini(r.pose,w,r.visitor==='leave'?r.gap:r.visitor?r.guest:r.post)+P.keys(r.pickers?[['L',r.lamp?'Lamp off':'Lamp on'],['Space','Whistle'],['WASD','Move']]:[['F','Gather'],['L','Lamp']])+notice(r.toastS>0?r.toast:'')+'<div class="pause">'+button('escape','II')+'</div>'
+}
+import {accepted,valuation,bidTk} from '../sim/contracts'
+import {DOY} from '../jobs/run'
+import {DEAL} from '../tuning'
+export function auction(r:Run){
+ card(big('Bid for the crop')+P.row('Bloom clusters',String(r.bloom))+P.row('Estimated crop',r.bloom*DEAL.leaseTreeKg+' kg')+P.row('Estimated value',tk(valuation(r)))+P.body('A winning bid reserves Khirsapat for your van on harvest day.')+P.body('In your pocket · '+tk(r.money))+
+ wrap(DEAL.bidSteps.map((_,i)=>bidTk(r,i)<=r.money?button('bid-'+i,tk(bidTk(r,i))):'').join('')+button('bid--1','Walk away','mustard')))
+}
+export function inspection(r:Run){
+ card(big('Packhouse inspection')+P.row('Bags',r.air?'Yes':'No')+P.row('Minimum 200 g',r.grams+' g')+P.row('Hail spots',String(r.spots))+P.row('Spray-free days · need 45',String(DOY[r.day]-r.sprayDate))+
+ (accepted(r)?button('inspect','Accept lot','mustard'):button('sort','Remove rejected batches','mustard'))+button('play','Back'))
 }

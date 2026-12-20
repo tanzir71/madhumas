@@ -43,3 +43,12 @@ The free watch starts at the current post. Contract watches use the block's mach
 
 Next is train, truck, export, lease and courier work.
 
+
+## 6. Bid for crops and deliver by courier, train or truck
+
+Added all five remaining contracts, the station clock, porter, morning train proceeds, packhouse checks, courier cutoff, buyer loading, bloom counting and bids. Reused the generator and market formulas and the Sylhet offer UI. Build and Chromium play passed.
+
+The reference generator picks two sources per truck. The board adds a third if there is an eligible nearby orchard. Export grading uses a seeded sample with a sorting deduction. Leases deliver one crop at harvest. The bold slot prefers a valid big job outside the last two areas.
+
+Next is sound, settings, offline play, share PNG and the phone finish.
+

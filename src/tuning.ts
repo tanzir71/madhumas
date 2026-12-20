@@ -93,3 +93,4 @@ export const DRIVE={brakeMps2:8,coastMps2:4,offFactor:.4,reverseMps:4,knocks:8,k
 export const SEASON={restStrength:.5,rowTk:8000,rowTrees:10,basinS:9}
 export const WORK={treeM:5,kgS:30,boxS:3,gatherKgS:6,flatS:20,strengthS:CARE.strengthS}
 export const WEATHER={fadeS:20,stormS:38,warnS:90,watchHours:5,sackS:20,whistleM:20,approachMs:2,leaveMs:1.6,gapM:10,intervalS:8,visits:4,rainDrops:420,fruitKgS:6,crewCatch:.4}
+export const DEAL={sprayGapD:45,treeCountS:1.2,leaseShare:.35,bloomMin:6,bloomMax:14,leaseTreeKg:9,bidSteps:[.28,.36,.45],weighKgS:40,porterMul:2,boxS:2,deadlinePenalty:.5}

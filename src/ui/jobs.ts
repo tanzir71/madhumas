@@ -38,17 +38,17 @@ export function line(p:{x:number,z:number},path:number[][]){
 }
 export function workHud(r:Run,map:MapData,w:Region,routes:Routes){
  const s=stage(r)!,j=r.job!,p=r.pose,q=target(r,map),near=nearWork(r,map,s),drive=p.on!=='foot',need=amount(s)
- const message=s.kind==='load'&&s.p.boxes?'Load '+s.p.boxes+' boxes':fill(STAGE[s.kind as keyof typeof STAGE],s.p)
- const use=['crew','deliver','guard'].includes(s.kind),automatic=['reach','transfer'].includes(s.kind)
- const hint=near?(automatic?'Stop here':use?'E · Confirm':'Hold F · '+s.kind):way(p,q)
+ const message=s.kind==='train'?'Weigh in by '+clock(s.p.leaveH):s.kind==='count'?'Bloom count · '+r.bloom:s.kind==='load'&&s.p.boxes?'Load '+s.p.boxes+' boxes':fill(STAGE[s.kind as keyof typeof STAGE],s.p)
+ const use=['crew','deliver','guard','inspect','bid'].includes(s.kind),automatic=['reach','transfer'].includes(s.kind)
+ const hint=near&&s.kind==='train'?'Hold F · Q porter':near?(automatic?'Stop here':use?'E · Confirm':'Hold F · '+s.kind):way(p,q)
  const actions=near&&!automatic?[[use?'e':'f',use?'Confirm':'Work']]:[]
  pads(['e',near&&use?'Use':drive?'Off':'Ride'],...(drive?[['w','Gas']]:[]),...actions.filter(a=>a[0]!=='e'),...(r.aboard.crew&&s.kind==='pick'?[[' ','Catch']]:[]));commitPads()
  const html=P.place(w.near.en,DAYS[r.day].date+' · '+clock(r.hour),w.near.bn)+P.score(r.score,r.streak.toFixed(1))+
  P.task(r.jobIndex+1,message,hint,[Math.floor(r.stageProgress)+' / '+need,r.stageProgress/need])+
- P.state({meters:[r.needs.strength,r.needs.wear],v:drive?Math.round(Math.abs(r.speed)*3.6):r.contractKg,unit:drive?'km/h':'kg loaded',note:j.timeLimitS?time(j.timeLimitS-r.jobClockS):tk(j.pay),gauge:['basket',r.stageProgress/need,C.mint]})+
+ P.state({meters:[r.needs.strength,r.needs.wear],v:drive?Math.round(Math.abs(r.speed)*3.6):r.contractKg,unit:drive?'km/h':'kg loaded',note:j.deadlineH?'Due '+clock(j.deadlineH):j.timeLimitS?time(j.timeLimitS-r.jobClockS):tk(j.pay),gauge:['basket',r.stageProgress/need,C.mint]})+
  P.keys([['J','Job'],['M','Chart'],['E','Ride / use'],['F','Work']])+
  mini(p,w,q,line(p,route(routes,w.near.id,s.site)))+notice(r.toastS>0?r.toast:r.repairS>0?'Tyre · '+Math.ceil(r.repairS)+' s':'')+
- '<div class="pause">'+button('escape','II')+'</div>'
+ '<div class="pause">'+(s.kind==='train'&&!r.porter?button('porter','Porter'):'')+button('escape','II')+'</div>'
  element('hud').innerHTML=html.replace('data-name="Job strip"','data-act="jobs" data-name="Job strip"').replace('data-name="Chart window"','data-act="chart" data-name="Chart window"')
 }
 const pics:Record<string,string>={pick:'jhuri',haul:'motor_van',spray:'item_sprayer',bag:'item_bag',water:'pump',salvage:'mango_heap',courier:'box_stack',night:'machan',gift:'temple_puthia',supply:'cycle_van',train:'loco',truck:'truck_mango',export:'crate_stack',lease:'mango_old'}

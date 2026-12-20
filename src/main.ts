@@ -1,4 +1,6 @@
 // From ../sylhet/src/main.ts
+import {accepted,sortLot,bid,porter} from './sim/contracts'
+import {next} from './sim/work'
 import {weather,night,watch,crew,permit,pulp,raining,gather} from './sim/weather'
 import {target,work,offers,accept,twist,stage,nearWork,type Routes} from './sim/work'
 import {boardMenu,chart,workHud} from './ui/jobs'
@@ -55,6 +57,10 @@ function action(k:string){
  if(k.startsWith('take-')){accept(r,jobs[Number(k.slice(5))]);auto.now();play();return}
  if(k==='chart'){screen='chart';chart(r,map,region,routes);return}
  if(k.startsWith('place-')){r.destination=Number(k.slice(6));play();return}
+ if(k==='porter'){porter(r);return}
+ if(k==='sort'){sortLot(r);ui.inspection(r);return}
+ if(k==='inspect'&&accepted(r)){r.checked=true;next(r);auto.now();play();return}
+ if(k.startsWith('bid-')){bid(r,Number(k.slice(4)));auto.now();play();return}
  if(k==='note'){permit(r);play();return}
  if(k==='watch'){watch(r,r.pose);auto.now();play();return}
  if(k==='calendar'){screen='calendar';ui.calendar(r,active);return}
@@ -153,14 +159,17 @@ function loop(ms:number){
  if(r.watching){
  if(night(r,tapped('l'),tapped(' '),dt))action('sleep')
  }else if(r.job){
- const before=r.stage,s=stage(r)!,occupied=nearWork(r,map,s)&&['deliver','crew','guard'].includes(s.kind)
+ const before=r.stage,s=stage(r)!,occupied=nearWork(r,map,s)&&['deliver','crew','guard','inspect','bid'].includes(s.kind)
  if(enter&&!occupied)board(r)
  if(s.kind==='guard'&&occupied&&enter)watch(r,target(r,map))
  if(s.kind==='deliver'&&occupied&&r.check&&twist(r,'check')&&enter)tell(r,'Calendar checked · clear')
  const travel=work(r,map,held('f'),enter||tapped('q'),dt)
  crew(r,map,held(' '),tapped('q'),dt)
  if(r.stage!==before||!r.job)auto.now()
- if(travel)void start(r)
+ if(travel==='travel')void start(r)
+ if(travel==='inspect'){screen=travel;ui.inspection(r)}
+ if(travel==='bid'){screen=travel;ui.auction(r)}
+ if(s.kind==='train'&&tapped('q'))porter(r)
  }else{
  const empty=!driving&&!!(r.net.length||r.tarp.length)
  if(tending(r))care(r,held('f'),tapped('t'),tapped('water')||tapped('w'),dt)

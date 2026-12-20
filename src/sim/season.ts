@@ -33,7 +33,10 @@ export function advance(r:Run,map:MapData){
  r.lots.push(...r.net.splice(0),...r.tarp.splice(0));r.sapS=r.netCount=r.emptyS=r.workS=0;r.watering=false
  const gap=DOY[r.day+1]-DOY[r.day]
  ripen(r.cargo,r.day+1,gap*(r.year.key==='heat'||r.job?.twists.includes('heat')?1.5:1))
+ r.slipTk=r.trainDue
+ if(r.trainDue){act.sold(r,r.trainDue,0);r.trainDue=0}
  const card=act.nextDay(r)
+ if(r.day===r.leaseDay&&r.leaseKg){r.cargo.push({variety:'khirsapat',grade:'B',day:r.day,early:false,bagged:false,soft:false,kg:r.leaseKg});r.leaseKg=0;r.leaseDay=-1}
  if(card.kind==='settle'&&!r.over){
  r.cargo=[];r.trees=locate(r.trees,map.place(r.home))
  if(r.planted&&r.season>=r.planted+2){
