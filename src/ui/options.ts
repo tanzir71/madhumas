@@ -32,8 +32,8 @@ export const actionNames: Record<string, string> = {
   m: 'Map',
   p: 'Bargain',
   r: 'Tea stall',
-  
-  q: 'Crew / porter',
+
+  q: 'Next tree / crew / porter',
   l: 'Lamp',
   c: 'Calendar',
   shift: 'Run / cruise',

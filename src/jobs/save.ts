@@ -89,7 +89,9 @@ export function makeSaves(storage?: Pick<Storage, 'getItem' | 'setItem' | 'remov
       if (write(k, run, n)) return true
       const r = api.runs()
       write(K.runs, r.slice(0, Math.ceil(r.length / 2)))
-      const saved=write(k,run,n); if(!saved)persistent=false; return saved
+      const saved = write(k, run, n)
+      if (!saved) persistent = false
+      return saved
     },
     /** The newest save that reads back clean, or null. */
     loadRun(): Run | null {
@@ -124,10 +126,7 @@ export function makeSaves(storage?: Pick<Storage, 'getItem' | 'setItem' | 'remov
     },
     /** One string with everything, for a file or the clipboard. */
     exportAll() {
-      return (
-        TAG +
-        toB64(pack({ run: api.loadRun(), runs: api.runs(), settings: api.settings() }, 0))
-      )
+      return TAG + toB64(pack({ run: api.loadRun(), runs: api.runs(), settings: api.settings() }, 0))
     },
     /** Adds past runs, never removes any. Replaces the current run only if asked. */
     importAll(text: string, replaceRun = false) {
@@ -139,16 +138,9 @@ export function makeSaves(storage?: Pick<Storage, 'getItem' | 'setItem' | 'remov
       } catch {
         o = null
       }
-      if (
-        !o ||
-        !Array.isArray(o.data?.runs) ||
-        /[<>]/.test(JSON.stringify(o.data))
-      )
+      if (!o || !Array.isArray(o.data?.runs) || /[<>]/.test(JSON.stringify(o.data)))
         return { ok: false, added: 0 }
-      if (
-        o.data.run &&
-        (!o.data.run.needs || !o.data.run.aboard || !o.data.run.stats || !Number.isFinite(o.data.run.score))
-      )
+      if (o.data.run && (!o.data.run.aboard || !o.data.run.stats || !Number.isFinite(o.data.run.score)))
         return { ok: false, added: 0 }
       const before = api.runs().length
       for (const r of o.data.runs || []) if (r && r.id && Number.isFinite(r.score)) api.addRun(r)
@@ -181,4 +173,4 @@ export function autosave(saves: ReturnType<typeof makeSaves>, getRun: () => Run 
   }
 }
 import type { Row } from './run'
-import type {Run} from '../sim/picking'
+import type { Run } from '../sim/picking'

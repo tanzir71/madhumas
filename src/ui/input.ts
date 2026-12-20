@@ -1,6 +1,6 @@
 // From ../sylhet/src/ui/input.ts
-import {start} from '../audio/music'
-import { mapped } from './options'
+import { start } from '../audio/music'
+import { mapped, actionNames } from './options'
 export const down = new Set<string>(),
   pressed = new Set<string>()
 let sx = 0,
@@ -29,28 +29,41 @@ export function controls(action: (key: string) => void) {
     '<div id="stick" class="p-slot"><span id="thumb" class="p-paper"></span></div><div id="pads"></div>'
   const key = (e: KeyboardEvent) => mapped(keys[e.key.toLowerCase()] || e.key.toLowerCase())
   addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase()==='k' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target instanceof HTMLInputElement) return
+    if (
+      !(key(e) in actionNames || ['escape', 'tab', 'enter'].includes(key(e))) ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.repeat ||
+      e.target instanceof HTMLInputElement
+    )
+      return
     start()
     if (element('menu').childElementCount || key(e) === 'escape') {
       if (key(e) === 'escape') action('escape')
       return
     }
-    if (key(e) === 'tab'||key(e) === ' ' || key(e) === 'enter') e.preventDefault()
+    if (key(e) === 'tab' || key(e) === ' ' || key(e) === 'enter') e.preventDefault()
     down.add(key(e))
     pressed.add(key(e))
   })
   addEventListener('keyup', (e) => down.delete(key(e)))
   addEventListener('blur', clearInput)
-  element('hud').addEventListener('pointerdown', (e) => {
-    const a = (e.target as Element).closest<HTMLElement>('[data-act]')
-    if (a) {
-      e.preventDefault()
-      start()
-      action(a.dataset.act!)
-    }
-  })
+  for (const container of [element('hud'), element('alerts')])
+    container.addEventListener('pointerdown', (e) => {
+      const a = (e.target as Element).closest<HTMLElement>('[data-act]')
+      if (a) {
+        e.preventDefault()
+        start()
+        action(a.dataset.act!)
+      }
+    })
   document.addEventListener('click', (e) => {
-    if (element('hud').contains(e.target as Element) && e.detail) return
+    if (
+      (element('hud').contains(e.target as Element) || element('alerts').contains(e.target as Element)) &&
+      e.detail
+    )
+      return
     const a = (e.target as Element).closest<HTMLElement>('[data-act]')
     if (a) {
       start()
@@ -128,7 +141,8 @@ export function commitPads() {
 }
 let gx = 0,
   gy = 0
-const padKeys = ['e', 'shift', ' ', 'p', 'q', 'f', 's', 'w', 'm', 'escape', '', '', 'l','','t','water']
+export let padAim = 0
+const padKeys = ['e', 'shift', ' ', 'p', 'q', 'f', 's', 'w', 'm', 'escape', '', '', 'l', '', 't', 'water']
 const lastPressed = new Set<number>()
 export function pollPad(playing: boolean, action: (a: string) => void) {
   const pad = navigator.getGamepads?.()[0]
@@ -139,6 +153,7 @@ export function pollPad(playing: boolean, action: (a: string) => void) {
   const axis = (a: number) => (Math.abs(a) < 0.17 ? 0 : a)
   gx = axis(pad.axes[0])
   gy = axis(pad.axes[1])
+  padAim = axis(pad.axes[2] || 0)
   padKeys.forEach((key, i) => {
     if (!key) return
     if (pad.buttons[i]?.pressed) {

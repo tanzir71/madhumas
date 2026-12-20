@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node offline.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsx tests/missions.mjs && tsx --test tests/*.test.ts",
+    "play": "tsx tests/browser.ts",
+    "framing": "tsx tests/framing.ts",
+    "situations": "tsx tests/situations.ts",
+    "engines": "tsx tests/engines.ts webkit firefox chrome msedge blocked"
   },
   "dependencies": {
     "three": "0.187.0"

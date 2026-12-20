@@ -59,7 +59,24 @@ export function makeRng(key: string) {
 }
 
 /** Short words from the world of the game. Change them. */
-const WORDS = ["aam", "kota", "jhuri", "haat", "mon", "bagan", "mukul", "gutli", "fazli", "langra", "barind", "padma", "amra", "lichu", "khirsa", "gopal"];
+const WORDS = [
+  'aam',
+  'kota',
+  'jhuri',
+  'haat',
+  'mon',
+  'bagan',
+  'mukul',
+  'gutli',
+  'fazli',
+  'langra',
+  'barind',
+  'padma',
+  'amra',
+  'lichu',
+  'khirsa',
+  'gopal',
+]
 /** A short seed a player can read out loud: "ilish-4821". Only place Math.random is allowed. */
 export function newSeed(random = Math.random) {
   return (

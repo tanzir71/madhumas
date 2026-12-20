@@ -6,7 +6,7 @@ export type Focus = Point & { height: number }
 export function passable(w: Region, x: number, z: number, mode: Mode) {
   if (w.out(x, z)) return false
   const e = w.edge(x, z)
-  return e < (mode==='foot'?1.5:-1) || w.road(x, z)[0] <= 0
+  return e < (mode === 'foot' ? 1.5 : -1) || w.road(x, z)[0] <= 0
 }
 // Orthographic rays projected onto the ground plane. Limit the offset so
 // the player stays in the central part of the screen.

@@ -4,7 +4,7 @@
 import { AUDIO } from '../tuning'
 import { options } from '../ui/options'
 import type { Run } from '../sim/picking'
-import {raining} from '../sim/weather'
+import { raining } from '../sim/weather'
 const scores = [
   {
     bpm: 120,
@@ -126,11 +126,19 @@ function schedule() {
     times[i] += step
   }
 }
-export function mix(p?:Run,haat=false) {
+export function mix(p?: Run, haat = false) {
   if (!ctx) return
   const t = ctx.currentTime,
     next =
-      p && options.music && !document.hidden ? (p.watching ? 2 : p.hitS>0||p.warningS>0 ? 3 : haat ? 0 : 1) : -1
+      p && options.music && !document.hidden
+        ? p.watching
+          ? 2
+          : p.hitS > 0 || p.warningS > 0
+            ? 3
+            : haat
+              ? 0
+              : 1
+        : -1
   if (next !== current) {
     current = next
     buses.forEach((b, i) => b.gain.setTargetAtTime(next === i ? 0.68 : 0, t, AUDIO.fadeS))
@@ -141,24 +149,34 @@ export function mix(p?:Run,haat=false) {
     t,
     0.1,
   )
-  rain.gain.setTargetAtTime(options.sound && p&&raining(p) && !document.hidden ? 0.22 : 0, t, 0.35)
+  rain.gain.setTargetAtTime(options.sound && p && raining(p) && !document.hidden ? 0.22 : 0, t, 0.35)
   if (!p || document.hidden) return
-  if(haat&&Math.floor(p.elapsed/6)!==beat&&options.sound){
-    beat=Math.floor(p.elapsed/6)
-    call(beat%10)
+  if (haat && Math.floor(p.elapsed / 6) !== beat && options.sound) {
+    beat = Math.floor(p.elapsed / 6)
+    call(beat % 10)
   }
 }
-export function call(i:number){
- if(!ctx||!options.sound)return
- const c=ctx,h=160+(i%5)*16
- for(let j=0;j<3;j++)note(c.destination,h*(j===1?1.35:1),c.currentTime+j*.17,.24,.06,'triangle',h*(j===1?1.1:.75))
+export function call(i: number) {
+  if (!ctx || !options.sound) return
+  const c = ctx,
+    h = 160 + (i % 5) * 16
+  for (let j = 0; j < 3; j++)
+    note(
+      c.destination,
+      h * (j === 1 ? 1.35 : 1),
+      c.currentTime + j * 0.17,
+      0.24,
+      0.06,
+      'triangle',
+      h * (j === 1 ? 1.1 : 0.75),
+    )
 }
-export function horn(){
- if(!ctx||!options.sound)return
- for(const h of [220,277,330])note(ctx.destination,h,ctx.currentTime,1.7,.09,'sawtooth',h*.94)
+export function horn() {
+  if (!ctx || !options.sound) return
+  for (const h of [220, 277, 330]) note(ctx.destination, h, ctx.currentTime, 1.7, 0.09, 'sawtooth', h * 0.94)
 }
-export function pull(){
- if(!ctx||!options.sound)return
- note(ctx.destination,760,ctx.currentTime,.19,.07,'triangle',160)
- note(ctx.destination,130,ctx.currentTime+.14,.21,.12,'sine',58)
+export function pull() {
+  if (!ctx || !options.sound) return
+  note(ctx.destination, 760, ctx.currentTime, 0.19, 0.07, 'triangle', 160)
+  note(ctx.destination, 130, ctx.currentTime + 0.14, 0.21, 0.12, 'sine', 58)
 }

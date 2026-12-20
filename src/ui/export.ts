@@ -1,6 +1,6 @@
 // From ../kolkata/src/ui/export.ts
-import type {makeSaves} from '../jobs/save'
-type Game={saves:ReturnType<typeof makeSaves>,importReport:string,revision:number}
+import type { makeSaves } from '../jobs/save'
+type Game = { saves: ReturnType<typeof makeSaves>; importReport: string; revision: number }
 function download(data: string, name: string) {
   const a = document.createElement('a')
   a.download = name

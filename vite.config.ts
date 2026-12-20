@@ -1,3 +1,6 @@
 // From ../sylhet/vite.config.ts
-import {defineConfig} from 'vite'
-export default defineConfig({base:'./',build:{outDir:'docs',target:'es2022',chunkSizeWarningLimit:850}})
+import { defineConfig } from 'vite'
+export default defineConfig({
+  base: './',
+  build: { outDir: 'docs', target: 'es2022', chunkSizeWarningLimit: 850 },
+})

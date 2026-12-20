@@ -12,11 +12,11 @@ export type Place = Point & {
   spot: string
   board: number[]
   road: number[]
-  baguns?: (Point & {rot:number,young:boolean})[]
-  arots?: (Point & {face:number})[]
-  sight?:Point & {en:string}
-  station?:Point & {dir:number}
-  courier?:number[]
+  baguns?: (Point & { rot: number; young: boolean })[]
+  arots?: (Point & { face: number })[]
+  sight?: Point & { en: string }
+  station?: Point & { dir: number }
+  courier?: number[]
   links: number[][]
 }
 export type Road = { c: string; p: number[][] }
@@ -35,9 +35,9 @@ export type MapData = {
   places: Place[]
   roads: Road[]
   border: number[][][]
-  region:(x:number,z:number,r:number,phase?:string)=>Promise<Region>
-  place:(key:string)=>Place
+  region: (x: number, z: number, r: number, phase?: string) => Promise<Region>
+  place: (key: string) => Place
 }
-export const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
-export const point=([x,z]:number[])=>({x,z})
-export const loadMap=async()=>await openWorld('./world/') as unknown as MapData
+export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+export const point = ([x, z]: number[]) => ({ x, z })
+export const loadMap = async () => (await openWorld('./world/')) as unknown as MapData
